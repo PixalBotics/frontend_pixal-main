@@ -132,7 +132,7 @@ export default function ManageBookingPage() {
                   <dt className="text-pb-muted">Status</dt>
                   <dd className="mt-1 capitalize text-pb-text">{booking.status}</dd>
                 </div>
-                {booking.meetingLink && !cancelled && (
+                {booking.meetingLink && booking.status === 'confirmed' && (
                   <div className="sm:col-span-2">
                     <dt className="text-pb-muted">Join link</dt>
                     <dd className="mt-1">
@@ -148,6 +148,12 @@ export default function ManageBookingPage() {
                   </div>
                 )}
               </dl>
+
+              {booking.status === 'pending' && !cancelled && (
+                <p className="mt-4 text-sm text-pb-muted">
+                  Waiting for confirmation. You will get an email once it is approved.
+                </p>
+              )}
 
               {error && (
                 <p className="mt-4 text-sm text-red-400" role="alert">

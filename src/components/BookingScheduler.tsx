@@ -222,10 +222,10 @@ export default function BookingScheduler({
         </h2>
         <p className="mx-auto mt-3 max-w-md text-sm text-pb-muted sm:text-base">
           {manageToken
-            ? 'Your meeting time was updated. A confirmation email with the new details is on the way.'
-            : `You're all set. A confirmation email is on the way with the meeting details${
+            ? 'Your meeting time was updated. If it was already confirmed, a new email is on the way.'
+            : `Request received${
                 meetingType ? ` for your ${meetingType.title.toLowerCase()}` : ''
-              }.`}
+              }. We'll email you the meeting details once it's confirmed.`}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {!manageToken && (

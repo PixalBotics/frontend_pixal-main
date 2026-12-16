@@ -37,6 +37,7 @@ export const API_ENDPOINTS = {
   // Booking (self-hosted Calendly replacement)
   BOOKING: '/api/booking',
   BOOKING_BY_ID: (id: string) => `/api/booking/${id}`,
+  BOOKING_CONFIRM: (id: string) => `/api/booking/${id}/confirm`,
   BOOKING_CANCEL: (id: string) => `/api/booking/${id}/cancel`,
   BOOKING_SETTINGS: '/api/booking/settings',
   BOOKING_SLOTS: '/api/booking/slots',

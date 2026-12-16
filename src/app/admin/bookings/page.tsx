@@ -24,6 +24,19 @@ const WEEK_ORDER = [
   ['sun', 'Sunday'],
 ] as const;
 
+const TIMEZONES = [
+  'Asia/Karachi',
+  'Asia/Dubai',
+  'Asia/Kolkata',
+  'Asia/Singapore',
+  'Europe/London',
+  'Europe/Berlin',
+  'America/New_York',
+  'America/Chicago',
+  'America/Los_Angeles',
+  'UTC',
+] as const;
+
 export default function BookingsAdminPage() {
   const { token } = useAuth();
   const toast = useToast();
@@ -43,6 +56,7 @@ export default function BookingsAdminPage() {
   } | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [calendars, setCalendars] = useState<GoogleCalendarListItem[]>([]);
   const [clientSecretDraft, setClientSecretDraft] = useState('');
@@ -111,6 +125,20 @@ export default function BookingsAdminPage() {
     if (tab === 'meetings') fetchBookings();
     else fetchSettings();
   });
+
+  const handleConfirmBooking = async (b: Booking) => {
+    if (!token) return;
+    setConfirmingId(b._id);
+    try {
+      await bookingApi.confirm(b._id, token);
+      toast.success('Confirmed — email sent to guest.');
+      fetchBookings();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setConfirmingId(null);
+    }
+  };
 
   const handleCancelConfirm = async () => {
     if (!token || !cancelTarget) return;
@@ -319,17 +347,29 @@ export default function BookingsAdminPage() {
                         </td>
                         <td>{formatWhen(b)}</td>
                         <td>{b.meetingTypeTitle}</td>
-                        <td>{b.status}</td>
+                        <td className="capitalize">{b.status}</td>
                         <td>
-                          {b.status === 'confirmed' && (
-                            <button
-                              type="button"
-                              className="admin-btn"
-                              onClick={() => setCancelTarget(b)}
-                            >
-                              Cancel
-                            </button>
-                          )}
+                          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            {b.status === 'pending' && (
+                              <button
+                                type="button"
+                                className="admin-btn admin-btn--primary"
+                                disabled={confirmingId === b._id}
+                                onClick={() => handleConfirmBooking(b)}
+                              >
+                                {confirmingId === b._id ? 'Confirming…' : 'Confirm'}
+                              </button>
+                            )}
+                            {(b.status === 'pending' || b.status === 'confirmed') && (
+                              <button
+                                type="button"
+                                className="admin-btn"
+                                onClick={() => setCancelTarget(b)}
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -533,49 +573,81 @@ export default function BookingsAdminPage() {
               </div>
             </fieldset>
 
-            <label>
-              Timezone
-              <input
-                className="admin-input"
-                value={settings.timezone}
-                onChange={(e) =>
-                  setSettings({ ...settings, timezone: e.target.value })
-                }
-                placeholder="Asia/Karachi"
-              />
-            </label>
-            <label>
-              Days ahead bookable
-              <input
-                className="admin-input"
-                type="number"
-                min={1}
-                max={90}
-                value={settings.daysAhead}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    daysAhead: Number(e.target.value),
-                  })
-                }
-              />
-            </label>
-            <label>
-              Buffer between meetings (minutes)
-              <input
-                className="admin-input"
-                type="number"
-                min={0}
-                max={60}
-                value={settings.bufferMinutes}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    bufferMinutes: Number(e.target.value),
-                  })
-                }
-              />
-            </label>
+            <fieldset
+              style={{
+                border: '1px solid var(--color-rule, #333)',
+                borderRadius: 8,
+                padding: '1rem',
+                margin: 0,
+              }}
+            >
+              <legend style={{ padding: '0 0.35rem', fontWeight: 600 }}>
+                Calendar availability
+              </legend>
+              <p className="admin-lede" style={{ marginTop: 0 }}>
+                These control the public booking calendar: which timezone times
+                use, and how many days ahead guests can pick.
+              </p>
+              <div style={{ display: 'grid', gap: '0.75rem' }}>
+                <label>
+                  Timezone (calendar times)
+                  <select
+                    className="admin-input"
+                    value={settings.timezone}
+                    onChange={(e) =>
+                      setSettings({ ...settings, timezone: e.target.value })
+                    }
+                  >
+                    {!TIMEZONES.includes(
+                      settings.timezone as (typeof TIMEZONES)[number]
+                    ) && (
+                      <option value={settings.timezone}>{settings.timezone}</option>
+                    )}
+                    {TIMEZONES.map((tz) => (
+                      <option key={tz} value={tz}>
+                        {tz.replace(/_/g, ' ')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Open for booking (days ahead)
+                  <input
+                    className="admin-input"
+                    type="number"
+                    min={1}
+                    max={90}
+                    value={settings.daysAhead}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        daysAhead: Number(e.target.value),
+                      })
+                    }
+                  />
+                  <span className="admin-lede" style={{ display: 'block', marginTop: 4 }}>
+                    Guests can book from today through this many days ahead (e.g. 14
+                    = next 2 weeks).
+                  </span>
+                </label>
+                <label>
+                  Buffer between meetings (minutes)
+                  <input
+                    className="admin-input"
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={settings.bufferMinutes}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        bufferMinutes: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+              </div>
+            </fieldset>
             <label>
               Fallback meeting link (used if Google Meet auto-create is Off)
               <input
