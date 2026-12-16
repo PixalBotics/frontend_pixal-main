@@ -33,6 +33,15 @@ export const API_ENDPOINTS = {
   // Contact
   CONTACT: '/api/contact',
   CONTACT_BY_ID: (id: string) => `/api/contact/${id}`,
+
+  // Analytics & security (self-hosted)
+  ANALYTICS_DASHBOARD: '/api/analytics/dashboard',
+  ANALYTICS_REPLAYS: '/api/analytics/replays',
+  ANALYTICS_REPLAY: (sessionId: string) =>
+    `/api/analytics/replays/${encodeURIComponent(sessionId)}`,
+  SECURITY_DASHBOARD: '/api/security/dashboard',
+  SECURITY_BLOCK_IP: '/api/security/block-ip',
+  SECURITY_UNBLOCK_IP: '/api/security/unblock-ip',
 };
 
 /** Coerce API values (string, Cloudinary-style object, etc.) to a single URL/path string. */

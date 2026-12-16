@@ -51,6 +51,22 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false, // Remove X-Powered-By header for security
   compress: true, // Enable gzip compression
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ];
+  },
   // Ensure Next.js works behind reverse proxy
   async rewrites() {
     return [];

@@ -8,5 +8,7 @@ export * from './projects';
 export * from './team';
 export * from './testimonials';
 export * from './contact';
+export * from './analytics';
+export * from './security';
 export * from './ping';
 
