@@ -3,170 +3,170 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { images } from '@/images';
+import { motion, useReducedMotion } from 'framer-motion';
 import siteContent from '@/data/site-content.json';
-import { getContentIcon } from '@/data/icon-registry';
+import Button from './ui/Button';
+import Container from './ui/Container';
+import HeroParticleNetwork from './home/HeroParticleNetwork';
+import { PB_DURATION, PB_EASE } from '@/lib/motion';
 
-const hero = siteContent.hero;
-const services = hero.serviceChips.map((chip) => ({
-  id: chip.id,
-  label: chip.label,
-  icon: getContentIcon(chip.icon),
-}));
-const h = images.heroSection;
-const alts = hero.imageAlts;
+const heroCopy = siteContent.hero;
 
 export default function Hero() {
-  const reduce = useReducedMotion();
-
-  const fadeUp: Variants = {
-    hidden: { opacity: 1, y: reduce ? 0 : 12 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
-  const stagger: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: 0 } },
-  };
+  const reduceMotion = useReducedMotion();
+  const fade = (delay = 0) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 22 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: PB_DURATION.slow, delay, ease: PB_EASE },
+        };
 
   return (
-    <section className="canon-hero relative w-full overflow-hidden" aria-labelledby="hero-heading">
-      <div className="canon-hero__bg" aria-hidden />
+    <section
+      className="relative w-full overflow-hidden border-b border-pb-border"
+      aria-labelledby="hero-heading"
+    >
+      {/* Base — matches image navy edges into brand black */}
+      <div className="absolute inset-0 bg-pb-bg" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage: [
+            'radial-gradient(ellipse 70% 80% at 78% 48%, rgba(8,18,36,0.95) 0%, transparent 62%)',
+            'radial-gradient(ellipse 45% 50% at 72% 42%, rgba(57,120,232,0.12) 0%, transparent 55%)',
+            'radial-gradient(ellipse 40% 45% at 68% 55%, rgba(118,87,246,0.14) 0%, transparent 58%)',
+            'radial-gradient(ellipse 35% 40% at 12% 70%, rgba(118,87,246,0.06) 0%, transparent 55%)',
+          ].join(', '),
+        }}
+        aria-hidden
+      />
+      <HeroParticleNetwork />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-12">
+      <Container className="relative z-10 grid min-h-[calc(100vh-4.25rem)] items-center gap-8 py-12 lg:grid-cols-12 lg:gap-2 lg:py-10 xl:gap-4">
+        <div className="relative z-20 max-w-none lg:col-span-7 xl:col-span-7">
+          <motion.p
+            {...fade(0)}
+            className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-pb-text"
+          >
+            <span className="inline-block h-px w-8 bg-pb-accent" aria-hidden />
+            {heroCopy.badge}
+          </motion.p>
+
+          <motion.h1
+            id="hero-heading"
+            {...fade(0.08)}
+            className="font-display max-w-[18ch] text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:max-w-none sm:text-5xl lg:text-[3.15rem] xl:text-[3.65rem] 2xl:text-[3.9rem]"
+          >
+            <span className="block">{heroCopy.titleLine1}</span>
+            <span className="block sm:whitespace-nowrap">{heroCopy.titleLine2}</span>
+            <span className="block sm:whitespace-nowrap">
+              {heroCopy.titleLine3Before}{' '}
+              <span className="text-pb-accent">{heroCopy.titleAccent}</span>{' '}
+              {heroCopy.titleLine3After}
+            </span>
+          </motion.h1>
+
+          <motion.p
+            {...fade(0.16)}
+            className="mt-6 max-w-xl text-base leading-relaxed tracking-normal text-pb-muted sm:max-w-2xl sm:text-lg"
+          >
+            {heroCopy.subtitle}
+          </motion.p>
+
+          <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href={heroCopy.primaryCta.href}>
+              <Button size="lg" showArrow>
+                {heroCopy.primaryCta.label}
+              </Button>
+            </Link>
+            <Link href={heroCopy.secondaryCta.href}>
+              <Button variant="outline" size="lg" showArrow>
+                {heroCopy.secondaryCta.label}
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Visual — edge-faded into hero, no card / no hard frame */}
         <motion.div
-          className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10 xl:gap-14"
-          variants={stagger}
-          initial="hidden"
-          animate="visible"
+          {...fade(0.14)}
+          className="relative z-10 -mx-2 sm:mx-0 lg:col-span-5 xl:col-span-5"
         >
-          <div className="lg:col-span-5">
-            <motion.h1
-              id="hero-heading"
-              variants={fadeUp}
-              className="canon-hero__title max-w-[14ch] text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.25rem] xl:text-[3.5rem]"
+          <div className="relative mx-auto w-full max-w-xl lg:max-w-none lg:translate-x-4 xl:translate-x-6">
+            {/* Soft light matching atom core — sits behind image, no box */}
+            <div
+              className="pointer-events-none absolute left-1/2 top-[38%] h-[55%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-[70px]"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(90,180,255,0.28) 0%, rgba(118,87,246,0.18) 35%, transparent 70%)',
+              }}
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute bottom-[8%] right-[10%] h-[40%] w-[45%] rounded-full opacity-70 blur-[60px]"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(168,85,247,0.22) 0%, transparent 70%)',
+              }}
+              aria-hidden
+            />
+
+            <div
+              className="relative aspect-[4/5] w-full sm:aspect-[5/6] lg:aspect-[10/11] xl:aspect-[11/12]"
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 78% 72% at 55% 48%, #000 42%, transparent 78%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+                maskImage:
+                  'radial-gradient(ellipse 78% 72% at 55% 48%, #000 42%, transparent 78%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+                WebkitMaskComposite: 'source-in, source-in',
+                maskComposite: 'intersect',
+              }}
             >
-              {hero.titleLine1}{' '}
-              <span className="text-sky-300">{hero.titleGradientSoftware}</span>
-              <br />
-              {hero.titleLine2Amp} {hero.titleGradientSmart}{' '}
-              <span className="text-sky-200/90">{hero.titleGradientAccent}</span>
-            </motion.h1>
+              <Image
+                src="/images/hero/hero-ai-atom.jpg"
+                alt="AI engineering visual — intelligent systems and digital energy"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="object-cover object-[58%_42%] opacity-[0.92] scale-x-[-1]"
+              />
 
-            <motion.p
-              variants={fadeUp}
-              className="mt-5 max-w-[38ch] text-[15px] leading-relaxed text-slate-300/90 sm:text-base"
-            >
-              {hero.subtitle}
-            </motion.p>
-
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href={hero.primaryCta.href}
-                className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-100"
-              >
-                {hero.primaryCta.label}
-              </Link>
-              <Link
-                href={hero.secondaryCta.href}
-                className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/35 hover:bg-white/[0.08]"
-              >
-                {hero.secondaryCta.label}
-              </Link>
-            </motion.div>
-
-            <motion.ul
-              variants={fadeUp}
-              className="mt-10 flex flex-wrap gap-2"
-              aria-label="Services"
-            >
-              {services.slice(0, 4).map(({ id, label, icon: Icon }) => (
-                <li key={id}>
-                  <Link
-                    href="/services"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-[12px] font-medium text-slate-200 transition hover:border-sky-400/30 hover:bg-white/[0.06]"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-sky-300" aria-hidden />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </motion.ul>
-          </div>
-
-          <motion.div variants={fadeUp} className="relative lg:col-span-7">
-            <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-              <div className="canon-hero__stage relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#070b18] shadow-[0_40px_80px_-24px_rgba(0,0,0,0.85)]">
-                <div className="relative aspect-[16/11] w-full sm:aspect-[5/3]">
-                  <Image
-                    src={h.pixal4}
-                    alt={alts.workspace}
-                    fill
-                    sizes="(max-width:1024px) 90vw, 640px"
-                    className="object-cover object-[center_36%]"
-                    priority
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b18] via-[#070b18]/25 to-transparent"
-                    aria-hidden
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b18]/50 via-transparent to-transparent"
-                    aria-hidden
-                  />
-
-                  <div className="absolute left-4 top-4 z-10 w-[42%] max-w-[200px] overflow-hidden rounded-2xl border border-white/15 bg-black/40 p-1.5 shadow-xl backdrop-blur-md sm:left-5 sm:top-5">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                      <Image
-                        src={h.hero1}
-                        alt={alts.saasCard}
-                        fill
-                        sizes="200px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="absolute right-4 top-8 z-10 w-[40%] max-w-[190px] overflow-hidden rounded-2xl border border-white/15 bg-black/40 p-1.5 shadow-xl backdrop-blur-md sm:right-5 sm:top-10">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                      <Image
-                        src={h.hero}
-                        alt={alts.secondaryCard}
-                        fill
-                        sizes="190px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pointer-events-none absolute inset-x-0 bottom-[-4%] z-20 flex justify-center">
-                    <div className="relative h-[clamp(180px,32vw,260px)] w-[min(70%,300px)]">
-                      <Image
-                        src={h.pixal1}
-                        alt={alts.mascotDesktop}
-                        fill
-                        sizes="300px"
-                        className="object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
-                        priority
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+              {/* Color bridge overlays — dissolve image navy into #09090D */}
               <div
-                className="pointer-events-none absolute -inset-8 -z-10 rounded-full bg-sky-500/10 blur-3xl"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: [
+                    'linear-gradient(90deg, #09090D 0%, rgba(9,9,13,0.82) 10%, rgba(9,9,13,0.25) 28%, transparent 48%)',
+                    'linear-gradient(270deg, #09090D 0%, rgba(9,9,13,0.55) 12%, transparent 42%)',
+                    'linear-gradient(180deg, #09090D 0%, rgba(9,9,13,0.45) 14%, transparent 36%)',
+                    'linear-gradient(0deg, #09090D 0%, rgba(9,9,13,0.7) 16%, transparent 42%)',
+                    'radial-gradient(ellipse 60% 55% at 55% 45%, transparent 30%, rgba(9,9,13,0.35) 100%)',
+                  ].join(', '),
+                }}
+                aria-hidden
+              />
+
+              {/* Subtle violet wash so cyan/magenta ties to brand accent */}
+              <div
+                className="pointer-events-none absolute inset-0 mix-blend-soft-light opacity-40"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 50% 45% at 52% 40%, rgba(118,87,246,0.45), transparent 70%)',
+                }}
                 aria-hidden
               />
             </div>
-          </motion.div>
+          </div>
         </motion.div>
-      </div>
+      </Container>
+
+      {/* Bottom dissolve into next section */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-pb-bg to-transparent"
+        aria-hidden
+      />
     </section>
   );
 }

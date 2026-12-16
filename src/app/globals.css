@@ -1,122 +1,259 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Yaldevi";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/yaldevi-latin.woff2") format("woff2");
-}
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --font-yaldevi: "Yaldevi", system-ui, sans-serif;
+  /* Pixalbotics Design DNA */
+  --pb-bg: #09090d;
+  --pb-bg-secondary: #141419;
+  --pb-surface: #1c1c24;
+  --pb-accent: #7657f6;
+  --pb-accent-blue: #3978e8;
+  --pb-text: #f5f5f7;
+  --pb-text-muted: #a1a1aa;
+  --pb-border: #292931;
+
+  --background: var(--pb-bg);
+  --foreground: var(--pb-text);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-pb-bg: var(--pb-bg);
+  --color-pb-secondary: var(--pb-bg-secondary);
+  --color-pb-surface: var(--pb-surface);
+  --color-pb-accent: var(--pb-accent);
+  --color-pb-blue: var(--pb-accent-blue);
+  --color-pb-text: var(--pb-text);
+  --color-pb-muted: var(--pb-text-muted);
+  --color-pb-border: var(--pb-border);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-display-family);
+  --font-mono: var(--font-jetbrains);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Scroll reveal (Intersection Observer) ──
+   Only opacity + transform — GPU friendly, once: true via JS */
+.pb-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.pb-reveal--left {
+  transform: translate3d(24px, 0, 0);
+}
+.pb-reveal--right {
+  transform: translate3d(-24px, 0, 0);
+}
+.pb-reveal--scale {
+  transform: translate3d(0, 12px, 0) scale(0.98);
+}
+.pb-reveal--fade {
+  transform: none;
+}
+.pb-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Brand logo — readable on light chrome and dark hero header */
-.site-logo__word {
-  color: #0f172a;
-}
-.site-logo__tag {
-  color: #64748b;
-}
-.site-header--over-hero .site-logo__word {
-  color: #f8fafc;
-}
-.site-header--over-hero .site-logo__tag {
-  color: #94a3b8;
-}
-
-/* Cursor glow orb — soft sky wash that trails the pointer */
-.cursor-glow__orb {
-  display: block;
-  width: 280px;
-  height: 280px;
-  margin: -140px 0 0 -140px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgba(56, 189, 248, 0.28) 0%,
-    rgba(56, 189, 248, 0.12) 35%,
-    transparent 68%
-  );
-  filter: blur(2px);
-  mix-blend-mode: screen;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-glow__orb {
-    display: none;
+/* Progressive enhancement: CSS scroll-driven where supported */
+@supports (animation-timeline: view()) {
+  .pb-view-fade {
+    animation: pb-view-fade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  @keyframes pb-view-fade {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 }
 
-/* Canon homepage hero — dark, quiet, product-led */
-.canon-hero {
-  background: #05070f;
-  color: #f8fafc;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pb-reveal,
+  .pb-reveal--left,
+  .pb-reveal--right,
+  .pb-reveal--scale,
+  .pb-reveal--fade {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .pb-view-fade {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.canon-hero__bg {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 55% 50% at 85% 20%, rgba(56, 189, 248, 0.14), transparent 60%),
-    radial-gradient(ellipse 45% 45% at 10% 80%, rgba(99, 102, 241, 0.12), transparent 55%),
-    linear-gradient(180deg, #05070f 0%, #0a1020 45%, #05070f 100%);
+body {
+  background: var(--pb-bg);
+  color: var(--pb-text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.011em;
 }
 
-.canon-hero__title {
-  font-family: var(--font-yaldevi), system-ui, sans-serif;
+/* Logo mark — load/refresh flip + hover flip */
+.pb-logo-mark {
+  transform-style: preserve-3d;
+  transition: transform 0.7s ease-in-out;
 }
 
-.canon-hero__stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  pointer-events: none;
+@keyframes pb-logo-flip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
 }
 
-:focus-visible {
-  outline: 2px solid #0ea5e9;
-  outline-offset: 3px;
+.pb-logo-mark--intro {
+  animation: pb-logo-flip 0.7s ease-in-out 0.12s forwards;
 }
 
-/* Input/textarea: always dark text on light background for readability */
-input:not([type="file"]):not([type="image"]),
+/* Hover flip — disabled while intro animation owns transform */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .pb-logo-mark:not(.pb-logo-mark--intro) {
+    transform: rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-logo-mark--intro {
+    animation: none;
+  }
+  .group:hover .pb-logo-mark {
+    transform: none;
+  }
+}
+
+/* Brand wordmark — navbar + footer logo text only */
+.pb-logo-wordmark {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  line-height: 1;
+}
+
+.pb-logo-wordmark__title,
+.pb-logo-wordmark__dot {
+  display: block;
+  font-family: var(--font-display-family), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  /* Optical vertical center next to mark (font ascent sits high) */
+  transform: translateY(1px);
+}
+
+.pb-logo-wordmark__title {
+  background: linear-gradient(
+    185deg,
+    #ffffff 0%,
+    #e8eef8 28%,
+    #b8c2d4 62%,
+    #8a96ab 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.18));
+}
+
+.pb-logo-wordmark__dot {
+  color: var(--pb-accent);
+}
+
+@media (min-width: 640px) {
+  .pb-logo-wordmark__title,
+  .pb-logo-wordmark__dot {
+    font-size: 1.05rem;
+  }
+}
+
+/* Site-wide neo-grotesque / geometric display headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display-family), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--pb-text);
+}
+
+.rich-content h1,
+.rich-content h2,
+.rich-content h3,
+.project-overview-content h1,
+.project-overview-content h2,
+.project-overview-content h3 {
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--pb-accent) 40%, transparent);
+  color: var(--pb-text);
+}
+
+/* Public site form fields — dark surfaces */
+input:not([type="file"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
-  color: #171717;
-  background-color: #ffffff;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border-color: var(--pb-border);
 }
 
-/* Rich text editor (Quill / Summernote-style) */
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in srgb, var(--pb-text-muted) 80%, transparent);
+}
+
+/* Admin shell keeps light forms */
+.admin-shell input:not([type="file"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]),
+.admin-shell textarea,
+.admin-shell select {
+  color: #171717;
+  background-color: #ffffff;
+  border-color: #d1d5db;
+}
+
+.admin-shell input::placeholder,
+.admin-shell textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* Rich text editor (Quill) — admin / light */
 .rich-text-editor-wrapper .quill {
   background: #fff;
   border-radius: 0.5rem;
@@ -136,45 +273,38 @@ select {
   min-height: 200px;
   color: #171717;
 }
-
-/* Quill: keep images inside editor; quill-image-resizor sets inline width when user resizes */
 .rich-text-editor-wrapper .ql-editor img {
   max-width: 100%;
   height: auto;
 }
-
-/* Image resize overlay (quill-image-resizor) — above editor chrome */
 .rich-text-editor-wrapper .ql-container {
   position: relative;
 }
 
-/* Top loading bar (admin auth check) */
 @keyframes top-loading-bar {
-  0% { transform: scaleX(0); opacity: 1; }
-  70% { transform: scaleX(0.7); opacity: 1; }
-  100% { transform: scaleX(0.95); opacity: 1; }
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(0.7);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.95);
+    opacity: 1;
+  }
 }
 @keyframes top-loading-bar-done {
-  to { transform: scaleX(1); opacity: 0; }
-}
-
-/* Hero headline gradient shimmer */
-@keyframes hero-gradient-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+  to {
+    transform: scaleX(1);
+    opacity: 0;
   }
 }
-.animate-gradient {
-  animation: hero-gradient-shift 5s ease-in-out infinite;
-}
 
-/* Rendered rich content (Summernote/Quill HTML) – project detail, blog body, etc. */
+/* Rendered rich content — dark theme */
 .rich-content {
-  color: #374151;
+  color: var(--pb-text-muted);
   line-height: 1.75;
   word-wrap: break-word;
 }
@@ -184,31 +314,47 @@ select {
 .rich-content p:last-child {
   margin-bottom: 0;
 }
-.rich-content h1, .rich-content h2, .rich-content h3 {
-  font-weight: 700;
-  color: #111827;
+.rich-content h1,
+.rich-content h2,
+.rich-content h3 {
+  font-family: var(--font-display-family), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--pb-text);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
-  line-height: 1.3;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
-.rich-content h1 { font-size: 1.75rem; }
-.rich-content h2 { font-size: 1.5rem; }
-.rich-content h3 { font-size: 1.25rem; }
-.rich-content ul, .rich-content ol {
+.rich-content h1 {
+  font-size: 1.75rem;
+}
+.rich-content h2 {
+  font-size: 1.5rem;
+}
+.rich-content h3 {
+  font-size: 1.25rem;
+}
+.rich-content ul,
+.rich-content ol {
   margin: 0.75rem 0 1rem 1.5rem;
   padding-left: 1.5rem;
 }
-.rich-content ul { list-style-type: disc; }
-.rich-content ol { list-style-type: decimal; }
+.rich-content ul {
+  list-style-type: disc;
+}
+.rich-content ol {
+  list-style-type: decimal;
+}
 .rich-content li {
   margin-bottom: 0.35rem;
 }
 .rich-content a {
-  color: #2563eb;
+  color: var(--pb-accent);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rich-content a:hover {
-  color: #1d4ed8;
+  color: color-mix(in srgb, var(--pb-accent) 80%, white);
 }
 .rich-content img {
   max-width: 100%;
@@ -216,25 +362,29 @@ select {
   border-radius: 0.5rem;
   margin: 1rem 0;
   display: block;
+  border: 1px solid var(--pb-border);
 }
-.rich-content strong { font-weight: 700; }
-.rich-content em { font-style: italic; }
+.rich-content strong {
+  font-weight: 700;
+  color: var(--pb-text);
+}
+.rich-content em {
+  font-style: italic;
+}
 .rich-content blockquote {
-  border-left: 4px solid #e5e7eb;
+  border-left: 3px solid var(--pb-accent);
   padding-left: 1rem;
   margin: 1rem 0;
-  color: #6b7280;
+  color: var(--pb-text-muted);
   font-style: italic;
 }
 
-/* Project detail — overview with many embedded images (Quill HTML) */
 .project-overview-content {
-  color: #374151;
+  color: var(--pb-text-muted);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-
 .project-overview-content table {
   display: block;
   width: 100%;
@@ -242,43 +392,37 @@ select {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-
 .project-overview-content pre {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-
 .project-overview-content > *:first-child {
   margin-top: 0;
 }
-
 .project-overview-content p {
   margin-bottom: 1.125rem;
   line-height: 1.82;
 }
-
 .project-overview-content p:last-child {
   margin-bottom: 0;
 }
-
 .project-overview-content h1,
 .project-overview-content h2,
 .project-overview-content h3 {
   margin-top: 2rem;
   margin-bottom: 0.875rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--pb-text);
   line-height: 1.28;
   letter-spacing: -0.02em;
+  font-family: var(--font-display-family), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
-
 .project-overview-content h1:first-child,
 .project-overview-content h2:first-child,
 .project-overview-content h3:first-child {
   margin-top: 0;
 }
-
 .project-overview-content h1 {
   font-size: 1.625rem;
 }
@@ -288,89 +432,69 @@ select {
 .project-overview-content h3 {
   font-size: 1.15rem;
 }
-
 .project-overview-content ul,
 .project-overview-content ol {
   margin: 0.5rem 0 1.25rem;
   padding-left: 1.35rem;
 }
-
 .project-overview-content li {
   margin-bottom: 0.5rem;
   padding-left: 0.25rem;
 }
-
 .project-overview-content li::marker {
-  color: #6366f1;
+  color: var(--pb-accent);
 }
-
 .project-overview-content a {
-  color: #2563eb;
+  color: var(--pb-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 500;
 }
-
 .project-overview-content a:hover {
-  color: #1d4ed8;
+  color: color-mix(in srgb, var(--pb-accent) 80%, white);
 }
-
 .project-overview-content blockquote {
   margin: 1.5rem 0;
   padding: 1rem 1.25rem;
-  border-left: 4px solid #6366f1;
+  border-left: 3px solid var(--pb-accent);
   border-radius: 0 0.5rem 0.5rem 0;
-  background: linear-gradient(90deg, rgba(99, 102, 241, 0.06), transparent);
-  color: #4b5563;
+  background: color-mix(in srgb, var(--pb-accent) 8%, transparent);
+  color: var(--pb-text-muted);
   font-style: italic;
 }
-
-/* Images: gallery-friendly blocks, readable when many in a row */
 .project-overview-content img {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
   margin: 2rem auto;
-  border-radius: 0.875rem;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.06),
-    0 16px 40px -12px rgba(15, 23, 42, 0.14);
-  background: #f8fafc;
-  vertical-align: middle;
+  border-radius: 0.75rem;
+  border: 1px solid var(--pb-border);
+  background: var(--pb-surface);
 }
-
 .project-overview-content p:has(> img:only-child) {
   margin-top: 0;
   margin-bottom: 0;
   line-height: 0;
 }
-
 .project-overview-content p:has(> img:only-child) img {
   margin-top: 1.75rem;
   margin-bottom: 1.75rem;
 }
-
 .project-overview-content p:has(> img:only-child) + p:has(> img:only-child) img {
   margin-top: 0.25rem;
 }
-
 .project-overview-content p:not(:has(> img:only-child)) + p:has(> img:only-child) img,
 .project-overview-content h2 + p:has(> img:only-child) img,
 .project-overview-content h3 + p:has(> img:only-child) img {
   margin-top: 1.25rem;
 }
-
 .project-overview-content p:has(> img:only-child):first-child img {
   margin-top: 0;
 }
-
 .project-overview-content p:has(> img:only-child):last-child img {
   margin-bottom: 0;
 }
-
-/* Inline images inside text (rare in Quill) */
 .project-overview-content p img:not(:only-child) {
   display: inline-block;
   width: auto;
