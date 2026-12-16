@@ -33,33 +33,7 @@
 
 html {
   scroll-behavior: smooth;
-}
-
-/* ── Scroll reveal (Intersection Observer) ──
-   Only opacity + transform — GPU friendly, once: true via JS */
-.pb-reveal {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-.pb-reveal--left {
-  transform: translate3d(24px, 0, 0);
-}
-.pb-reveal--right {
-  transform: translate3d(-24px, 0, 0);
-}
-.pb-reveal--scale {
-  transform: translate3d(0, 12px, 0) scale(0.98);
-}
-.pb-reveal--fade {
-  transform: none;
-}
-.pb-reveal.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  overflow-x: clip;
 }
 
 /* Progressive enhancement: CSS scroll-driven where supported */
@@ -110,10 +84,20 @@ html {
 }
 
 body {
+  overflow-x: clip;
   background: var(--pb-bg);
   color: var(--pb-text);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.011em;
+}
+
+/* Instant focus rings — keyboard users */
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 3px;
 }
 
 /* Logo mark — load/refresh flip + hover flip */

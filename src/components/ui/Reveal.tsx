@@ -1,64 +1,86 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type RevealProps = {
   children: React.ReactNode;
   className?: string;
   /** Stagger delay in ms when entering */
   delay?: number;
-  /** up | left | right | scale */
+  /** up | left | right | scale | fade */
   variant?: 'up' | 'left' | 'right' | 'scale' | 'fade';
-  /** Root margin for earlier/later trigger */
-  rootMargin?: string;
-  threshold?: number;
+  /** Start when this much of the element hits the viewport */
+  start?: string;
 };
 
+function fromVars(variant: RevealProps['variant']) {
+  switch (variant) {
+    case 'left':
+      return { opacity: 0, x: 28, y: 0, scale: 1 };
+    case 'right':
+      return { opacity: 0, x: -28, y: 0, scale: 1 };
+    case 'scale':
+      return { opacity: 0, x: 0, y: 12, scale: 0.98 };
+    case 'fade':
+      return { opacity: 0, x: 0, y: 0, scale: 1 };
+    case 'up':
+    default:
+      return { opacity: 0, x: 0, y: 24, scale: 1 };
+  }
+}
+
 /**
- * Lightweight Intersection Observer reveal.
- * Uses only opacity + transform (GPU-friendly). once: true by default.
+ * GSAP ScrollTrigger reveal — opacity + transform only.
+ * Respects prefers-reduced-motion.
  */
 export default function Reveal({
   children,
   className = '',
   delay = 0,
   variant = 'up',
-  rootMargin = '0px 0px -12% 0px',
-  threshold = 0.15,
+  start = 'top 88%',
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el) return;
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setVisible(true);
-      return;
-    }
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        gsap.set(el, { clearProps: 'all', opacity: 1, x: 0, y: 0, scale: 1 });
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { root: null, rootMargin, threshold },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [rootMargin, threshold]);
+      const from = fromVars(variant);
+      gsap.set(el, { ...from, force3D: true });
+      gsap.to(el, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: 0.75,
+        delay: delay / 1000,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: el,
+          start,
+          toggleActions: 'play none none none',
+          once: true,
+        },
+      });
+    },
+    { dependencies: [delay, variant, start], revertOnUpdate: true }
+  );
 
   return (
-    <div
-      ref={ref}
-      className={`pb-reveal pb-reveal--${variant} ${visible ? 'is-visible' : ''} ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-    >
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

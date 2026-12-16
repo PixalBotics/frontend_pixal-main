@@ -1,18 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import siteContent from '@/data/site-content.json';
 import Button from './ui/Button';
 import Container from './ui/Container';
 import HeroParticleNetwork from './home/HeroParticleNetwork';
 import { PB_DURATION, PB_EASE } from '@/lib/motion';
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 const heroCopy = siteContent.hero;
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const fade = (delay = 0) =>
     reduceMotion
@@ -23,12 +29,50 @@ export default function Hero() {
           transition: { duration: PB_DURATION.slow, delay, ease: PB_EASE },
         };
 
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section || reduceMotion) return;
+
+      const visual = section.querySelector('[data-hero-visual]');
+      const copy = section.querySelector('[data-hero-copy]');
+
+      if (visual) {
+        gsap.to(visual, {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.65,
+          },
+        });
+      }
+
+      if (copy) {
+        gsap.to(copy, {
+          yPercent: 5,
+          opacity: 0.4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        });
+      }
+    },
+    { dependencies: [reduceMotion], revertOnUpdate: true }
+  );
+
   return (
     <section
+      ref={sectionRef}
       className="relative w-full overflow-hidden border-b border-pb-border"
       aria-labelledby="hero-heading"
     >
-      {/* Base — matches image navy edges into brand black */}
       <div className="absolute inset-0 bg-pb-bg" aria-hidden />
       <div
         className="pointer-events-none absolute inset-0 z-0"
@@ -45,7 +89,10 @@ export default function Hero() {
       <HeroParticleNetwork />
 
       <Container className="relative z-10 grid min-h-[calc(100vh-4.25rem)] items-center gap-8 py-12 lg:grid-cols-12 lg:gap-2 lg:py-10 xl:gap-4">
-        <div className="relative z-20 max-w-none lg:col-span-7 xl:col-span-7">
+        <div
+          data-hero-copy
+          className="relative z-20 max-w-none min-w-0 lg:col-span-7 xl:col-span-7"
+        >
           <motion.p
             {...fade(0)}
             className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-pb-text"
@@ -57,7 +104,8 @@ export default function Hero() {
           <motion.h1
             id="hero-heading"
             {...fade(0.08)}
-            className="font-display max-w-[18ch] text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:max-w-none sm:text-5xl lg:text-[3.15rem] xl:text-[3.65rem] 2xl:text-[3.9rem]"
+            className="font-display max-w-[18ch] min-w-0 overflow-wrap-anywhere text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:max-w-none sm:text-5xl lg:text-[3.15rem] xl:text-[3.65rem] 2xl:text-[3.9rem]"
+            style={{ overflowWrap: 'break-word' }}
           >
             <span className="block">{heroCopy.titleLine1}</span>
             <span className="block sm:whitespace-nowrap">{heroCopy.titleLine2}</span>
@@ -89,13 +137,12 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Visual — edge-faded into hero, no card / no hard frame */}
         <motion.div
           {...fade(0.14)}
-          className="relative z-10 -mx-2 sm:mx-0 lg:col-span-5 xl:col-span-5"
+          data-hero-visual
+          className="relative z-10 min-w-0 -mx-2 sm:mx-0 lg:col-span-5 xl:col-span-5"
         >
           <div className="relative mx-auto w-full max-w-xl lg:max-w-none lg:translate-x-4 xl:translate-x-6">
-            {/* Soft light matching atom core — sits behind image, no box */}
             <div
               className="pointer-events-none absolute left-1/2 top-[38%] h-[55%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-[70px]"
               style={{
@@ -130,10 +177,9 @@ export default function Hero() {
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover object-[58%_42%] opacity-[0.92] scale-x-[-1]"
+                className="object-cover object-[58%_42%] opacity-[0.92] scale-x-[-1] will-change-transform"
               />
 
-              {/* Color bridge overlays — dissolve image navy into #09090D */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
@@ -148,7 +194,6 @@ export default function Hero() {
                 aria-hidden
               />
 
-              {/* Subtle violet wash so cyan/magenta ties to brand accent */}
               <div
                 className="pointer-events-none absolute inset-0 mix-blend-soft-light opacity-40"
                 style={{
@@ -162,7 +207,6 @@ export default function Hero() {
         </motion.div>
       </Container>
 
-      {/* Bottom dissolve into next section */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-pb-bg to-transparent"
         aria-hidden

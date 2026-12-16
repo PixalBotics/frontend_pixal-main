@@ -19,10 +19,12 @@ export default function Layout({ children }: LayoutProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-pb-bg text-pb-text">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-pb-bg text-pb-text">
       <VisitorBeacon />
       <Header />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="relative z-10 min-w-0 flex-1">
+        {children}
+      </main>
       <Footer />
     </div>
   );
