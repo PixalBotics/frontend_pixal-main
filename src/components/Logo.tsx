@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { images } from '@/images';
+import Link from 'next/link';
+import { useReducedMotion } from 'framer-motion';
+import { NAV_LOGO } from '@/images';
 
 interface LogoProps {
   className?: string;
@@ -11,60 +12,44 @@ interface LogoProps {
 }
 
 export default function Logo({ className = '', showText = true }: LogoProps) {
+  const reduceMotion = useReducedMotion();
+  const [introFlip, setIntroFlip] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = window.requestAnimationFrame(() => setIntroFlip(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [reduceMotion]);
+
   return (
-    <motion.a
+    <Link
       href="/"
-      className={`flex items-center gap-3 ${className}`}
-      whileHover={{ scale: 1.05 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+      className={`group inline-flex h-full items-center gap-2.5 sm:gap-3 ${className}`}
+      aria-label="Pixalbotics home"
     >
-      {/* Logo Image with Gradient Border Effect */}
-      <div className="relative">
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 to-blue-500 rounded-full blur-sm opacity-0 group-hover:opacity-50"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0, 0.5, 0],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-        <div className="relative w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16">
+      <span className="relative block h-9 w-11 shrink-0 [perspective:480px] sm:h-10 sm:w-12">
+        <span
+          className={`pb-logo-mark relative block h-full w-full ${
+            introFlip ? 'pb-logo-mark--intro' : ''
+          }`}
+          onAnimationEnd={() => setIntroFlip(false)}
+        >
           <Image
-            src={images.logo}
-            alt="Pixalbotics logo"
+            src={NAV_LOGO}
+            alt="Pixalbotics"
             fill
-            sizes="64px"
-            className="object-contain drop-shadow-lg"
+            sizes="48px"
+            className="object-contain object-center"
             priority
           />
-        </div>
-      </div>
-
-      {/* Company Name with Modern Typography */}
+        </span>
+      </span>
       {showText && (
-        <div className="flex flex-col">
-          <motion.span
-            className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 bg-clip-text text-transparent leading-tight"
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            pixalbotics
-          </motion.span>
-          <motion.span
-            className="text-[10px] sm:text-xs text-gray-500 font-medium uppercase tracking-wider"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            Smart Solutions
-          </motion.span>
-        </div>
+        <span className="pb-logo-wordmark inline-flex items-center leading-none">
+          <span className="pb-logo-wordmark__title">PIXALBOTICS</span>
+          <span className="pb-logo-wordmark__dot">.</span>
+        </span>
       )}
-    </motion.a>
+    </Link>
   );
 }

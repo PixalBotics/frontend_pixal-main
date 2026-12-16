@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef } from 'react';
+import Link from 'next/link';
 import Logo from './Logo';
 import {
   UK_PHONE_DISPLAY,
@@ -13,16 +11,17 @@ import {
   PK_SALES_PHONE_E164,
   PK_SALES_WHATSAPP_DIGITS,
 } from '@/config/contact';
-import { 
-  LinkedinIcon, 
-  InstagramIcon, 
+import {
+  LinkedinIcon,
+  InstagramIcon,
   FacebookIcon,
-  MailIcon, 
+  MailIcon,
   PhoneIcon,
   WhatsAppIcon,
-  ArrowRightIcon,
 } from './ui/Icons';
 import siteContent from '@/data/site-content.json';
+import Container from './ui/Container';
+import Reveal from './ui/Reveal';
 
 const ft = siteContent.footer;
 
@@ -34,255 +33,137 @@ const socialIconByName = {
 } as const;
 
 export default function Footer() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-
-  const quickLinks = ft.quickLinks;
-  const companyLinks = ft.companyLinks;
   const socialLinks = ft.socialLinks.map((s) => ({
     ...s,
     Icon: socialIconByName[s.name as keyof typeof socialIconByName] ?? MailIcon,
   }));
 
   return (
-    <footer className="w-full bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white relative overflow-hidden" ref={ref}>
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0)',
-          backgroundSize: '50px 50px'
-        }}></div>
-      </div>
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Main Footer Content */}
-        <div className="py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 mb-12">
-            {/* Company Info - Column 1 */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-2 space-y-6"
-            >
-              <Logo showText={true} />
-              <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-md">
-                {ft.tagline}
-              </p>
-              
-              {/* Newsletter Subscription */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-white uppercase tracking-wider">
-                  {ft.newsletterTitle}
-                </h4>
-                <form className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder={ft.emailPlaceholder}
-                    className="flex-1 px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                  <motion.button
-                    type="submit"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-lg font-semibold transition-colors flex items-center gap-2"
-                  >
-                    {ft.subscribeCta}
-                    <ArrowRightIcon size={16} />
-                  </motion.button>
-                </form>
-              </div>
-
-              {/* Social Links */}
-              <div className="flex gap-4 pt-4">
-                {socialLinks.map((social, index) => (
-                  <motion.a
-                    key={social.name}
-                    href={social.href}
-                    target={social.href.startsWith('http') ? '_blank' : undefined}
-                    rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{ delay: index * 0.1, duration: 0.3 }}
-                    whileHover={{ scale: 1.2, y: -2 }}
-                    whileTap={{ scale: 0.9 }}
-                    className={`w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-lg transition-all ${social.color} backdrop-blur-sm border border-white/10`}
-                    aria-label={social.name}
-                  >
-                    <social.Icon className="w-5 h-5" />
-                  </motion.a>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Quick Links - Column 2 */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="space-y-4"
-            >
-              <h3 className="text-lg font-bold mb-6 text-white">{ft.quickLinksTitle}</h3>
-              <ul className="space-y-3">
-                {quickLinks.map((link, index) => (
-                  <motion.li
-                    key={link.label}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: 0.1 + index * 0.05 }}
-                  >
-                    <a
-                      href={link.href}
-                      className="text-gray-400 hover:text-white transition-colors flex items-center gap-2 group text-sm sm:text-base"
-                    >
-                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-300"></span>
-                      <span>{link.label}</span>
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-
-            {/* Company - Column 3 */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="space-y-4"
-            >
-              <h3 className="text-lg font-bold mb-6 text-white">{ft.companyTitle}</h3>
-              <ul className="space-y-3">
-                {companyLinks.map((link, index) => (
-                  <motion.li
-                    key={link.label}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: 0.2 + index * 0.05 }}
-                  >
-                    <a
-                      href={link.href}
-                      className="text-gray-400 hover:text-white transition-colors flex items-center gap-2 group text-sm sm:text-base"
-                    >
-                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-300"></span>
-                      <span>{link.label}</span>
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-
-            {/* Contact Info - Column 4 */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="space-y-4"
-            >
-              <h3 className="text-lg font-bold mb-6 text-white">{ft.contactTitle}</h3>
-              <ul className="space-y-4 text-gray-400 text-sm sm:text-base">
-                <motion.li
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.4 }}
-                  className="flex items-start gap-3 group hover:text-white transition-colors"
+    <footer className="border-t border-pb-border bg-pb-bg text-pb-text">
+      <Container className="py-14 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <Reveal className="lg:col-span-4" delay={0}>
+            <div className="flex items-center">
+              <Logo />
+            </div>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-pb-muted">{ft.tagline}</p>
+            <div className="mt-6 flex gap-3">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target={social.href.startsWith('http') ? '_blank' : undefined}
+                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="flex h-10 w-10 items-center justify-center rounded-sm border border-pb-border text-pb-muted transition-colors hover:border-pb-accent/40 hover:text-pb-text"
+                  aria-label={social.name}
                 >
-                  <MailIcon className="w-5 h-5 mt-0.5 text-blue-400 group-hover:scale-110 transition-transform" />
-                  <a href={ft.contactEmailHref} className="hover:underline">
-                    {ft.contactEmailDisplay}
-                  </a>
-                </motion.li>
-                <motion.li
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.5 }}
-                  className="flex items-start gap-3 group hover:text-white transition-colors"
-                >
-                  <PhoneIcon className="w-5 h-5 mt-0.5 text-purple-400 group-hover:scale-110 transition-transform shrink-0" />
-                  <div className="space-y-2">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide block">{ft.phoneLabel}</span>
-                    <a href={`tel:${UK_PHONE_E164.replace(/\s/g, '')}`} className="hover:underline block">
-                      UK: {UK_PHONE_DISPLAY}
-                    </a>
-                    <a href={`tel:${PK_SALES_PHONE_E164.replace(/\s/g, '')}`} className="hover:underline block">
-                      Pakistan: {PK_SALES_PHONE_DISPLAY}
-                    </a>
-                  </div>
-                </motion.li>
-                <motion.li
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.52 }}
-                  className="flex items-start gap-3 group hover:text-white transition-colors"
-                >
-                  <WhatsAppIcon className="w-5 h-5 mt-0.5 text-green-400 group-hover:scale-110 transition-transform shrink-0" />
-                  <div className="space-y-2">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide block">{ft.whatsappLabel}</span>
-                    <a
-                      href={`https://wa.me/${UK_PHONE_WA_DIGITS}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline block"
-                    >
-                      UK: {UK_PHONE_DISPLAY}
-                    </a>
-                    <a
-                      href={`https://wa.me/${PK_SALES_WHATSAPP_DIGITS}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline block"
-                    >
-                      Pakistan: {PK_SALES_PHONE_DISPLAY}
-                    </a>
-                    <span className="text-xs text-gray-500 block">
-                      {ft.whatsappPkNote}
-                    </span>
-                  </div>
-                </motion.li>
-                <motion.li
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.6 }}
-                  className="flex items-start gap-3 group hover:text-white transition-colors"
-                >
-                  <div className="w-5 h-5 mt-0.5 flex items-center justify-center">
-                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                  </div>
-                  <span>{ft.hoursLine}</span>
-                </motion.li>
-              </ul>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-white/10 py-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.7 }}
-              className="text-gray-400 text-sm text-center md:text-left"
-            >
-              © {new Date().getFullYear()} {ft.copyrightBrand}. All rights reserved.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.8 }}
-              className="flex items-center gap-6 text-sm text-gray-400"
-            >
-              {ft.bottomLinks.map((link, i) => (
-                <React.Fragment key={link.href}>
-                  {i > 0 ? <span className="text-gray-600 select-none">&bull;</span> : null}
-                  <a href={link.href} className="hover:text-white transition-colors">
-                    {link.label}
-                  </a>
-                </React.Fragment>
+                  <social.Icon className="h-4 w-4" />
+                </a>
               ))}
-            </motion.div>
-          </div>
+            </div>
+          </Reveal>
+
+          <Reveal className="lg:col-span-2" delay={80}>
+            <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-pb-muted">
+              {ft.quickLinksTitle}
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {ft.quickLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-pb-muted transition-colors hover:text-pb-text"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal className="lg:col-span-2" delay={140}>
+            <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-pb-muted">
+              {ft.companyTitle}
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {ft.companyLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-pb-muted transition-colors hover:text-pb-text"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal className="lg:col-span-4" delay={200}>
+            <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-pb-muted">
+              {ft.contactTitle}
+            </h3>
+            <ul className="mt-4 space-y-4 text-sm text-pb-muted">
+              <li className="flex items-start gap-3">
+                <MailIcon className="mt-0.5 h-4 w-4 text-pb-accent" />
+                <a href={ft.contactEmailHref} className="hover:text-pb-text">
+                  {ft.contactEmailDisplay}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-pb-accent" />
+                <div className="space-y-1">
+                  <a href={`tel:${UK_PHONE_E164.replace(/\s/g, '')}`} className="block hover:text-pb-text">
+                    UK: {UK_PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={`tel:${PK_SALES_PHONE_E164.replace(/\s/g, '')}`}
+                    className="block hover:text-pb-text"
+                  >
+                    Pakistan: {PK_SALES_PHONE_DISPLAY}
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-pb-accent" />
+                <div className="space-y-1">
+                  <a
+                    href={`https://wa.me/${UK_PHONE_WA_DIGITS}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block hover:text-pb-text"
+                  >
+                    UK WhatsApp: {UK_PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={`https://wa.me/${PK_SALES_WHATSAPP_DIGITS}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block hover:text-pb-text"
+                  >
+                    Pakistan WhatsApp: {PK_SALES_PHONE_DISPLAY}
+                  </a>
+                  <span className="block text-xs text-pb-muted/80">{ft.whatsappPkNote}</span>
+                </div>
+              </li>
+              <li className="text-pb-muted">{ft.hoursLine}</li>
+            </ul>
+          </Reveal>
         </div>
-      </div>
+
+        <Reveal className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-pb-border pt-6 sm:flex-row" delay={120} variant="fade">
+          <p className="text-sm text-pb-muted">
+            © {new Date().getFullYear()} {ft.copyrightBrand}. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-pb-muted">
+            {ft.bottomLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-pb-text">
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </Container>
     </footer>
   );
 }

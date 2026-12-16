@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/services` },
 };
 
+const links = [
+  { href: "/services/web-development", label: "Web Development Services" },
+  { href: "/services/mobile-app-development", label: "Mobile App Development" },
+  { href: "/services/ai-solutions", label: "AI Solutions" },
+  { href: "/services/crm-gohighlevel", label: "CRM & GoHighLevel" },
+  { href: "/services/digital-marketing", label: "Digital Marketing & Design", wide: true },
+];
+
 export default function ServicesPage() {
   return (
     <>
@@ -22,25 +30,23 @@ export default function ServicesPage() {
         topic="backend"
       />
       <Services />
-      <section className="w-full bg-white pb-16">
+      <section className="w-full border-b border-pb-border bg-pb-bg pb-16">
         <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-6 text-3xl font-semibold text-gray-900">Service Categories</h2>
+          <h2 className="mb-6 font-display text-3xl font-semibold text-pb-text">
+            Service Categories
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Link href="/services/web-development" className="rounded-lg border border-gray-200 p-4 font-medium text-gray-800 hover:border-blue-500 hover:text-blue-600">
-              Web Development Services
-            </Link>
-            <Link href="/services/mobile-app-development" className="rounded-lg border border-gray-200 p-4 font-medium text-gray-800 hover:border-blue-500 hover:text-blue-600">
-              Mobile App Development
-            </Link>
-            <Link href="/services/ai-solutions" className="rounded-lg border border-gray-200 p-4 font-medium text-gray-800 hover:border-blue-500 hover:text-blue-600">
-              AI Solutions
-            </Link>
-            <Link href="/services/crm-gohighlevel" className="rounded-lg border border-gray-200 p-4 font-medium text-gray-800 hover:border-blue-500 hover:text-blue-600">
-              CRM & GoHighLevel
-            </Link>
-            <Link href="/services/digital-marketing" className="rounded-lg border border-gray-200 p-4 font-medium text-gray-800 hover:border-blue-500 hover:text-blue-600 sm:col-span-2">
-              Digital Marketing & Design
-            </Link>
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`rounded-sm border border-pb-border bg-pb-secondary p-4 font-medium text-pb-text transition-colors hover:border-pb-accent/40 ${
+                  link.wide ? "sm:col-span-2" : ""
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>

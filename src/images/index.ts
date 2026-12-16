@@ -1,5 +1,4 @@
 // Centralized image imports for the application
-import logo from '@/assets/PexilBeaudryweblogo.png';
 import pixal1 from '@/assets/pixal (1).png';
 import pixal2 from '@/assets/pixal (2).png';
 import pixal3 from '@/assets/pixal (3).png';
@@ -7,11 +6,17 @@ import pixal4 from '@/assets/pixal (4).png';
 import heroScene from '@/assets/hero.png';
 import heroSoftware from '@/assets/hero1.png';
 
+/** Full lockup (icon + wordmark) — SEO / OG / flipbook */
+export const BRAND_LOGO = '/images/Logo/Logo.jpeg';
+/** Icon mark only, transparent bg — navbar + footer */
+export const NAV_LOGO = '/images/Logo/nav-logo.png';
+
 export const images = {
-  logo,
+  logo: BRAND_LOGO,
+  navLogo: NAV_LOGO,
   /** Homepage hero — logo + hero + hero1 + pixal (1–4) */
   heroSection: {
-    logoMark: logo,
+    logoMark: NAV_LOGO,
     hero: heroScene,
     hero1: heroSoftware,
     pixal1,

@@ -431,24 +431,21 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
         className="min-w-0 w-full lg:sticky lg:top-28"
         aria-label="Project visuals"
       >
-        <div className="relative min-w-0 overflow-hidden rounded-xl border border-indigo-100/70 bg-gradient-to-br from-white via-indigo-50/[0.35] to-violet-50/25 p-4 shadow-[0_20px_50px_-28px_rgba(79,70,229,0.2)] ring-1 ring-indigo-100/40 sm:rounded-2xl sm:p-5 md:p-6">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-violet-400/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-indigo-400/10 blur-3xl" />
-
+        <div className="relative min-w-0 overflow-hidden rounded-sm border border-pb-border bg-pb-secondary p-4 sm:p-5 md:p-6">
           <div className="relative mb-5 flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-pb-border bg-pb-surface text-pb-accent">
                 <MagnifierHintIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-indigo-600/90">Gallery</p>
-                <h3 className="mt-1 text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">Project shots</h3>
-                <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-zinc-500">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.28em] text-pb-accent">Gallery</p>
+                <h3 className="mt-1 font-display text-lg font-semibold tracking-tight text-pb-text sm:text-xl">Project shots</h3>
+                <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-pb-muted">
                   Viewer · grid icon opens thumbnails · zoom dock stays compact
                 </p>
               </div>
             </div>
-            <span className="rounded-full border border-indigo-100/80 bg-white/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-indigo-900/80 shadow-sm backdrop-blur-sm">
+            <span className="rounded-full border border-pb-border bg-pb-surface px-3 py-1.5 text-xs font-medium tabular-nums text-pb-muted">
               {urls.length} image{urls.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -467,7 +464,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
                 <button
                   type="button"
                   onClick={() => openLightbox(i)}
-                  className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-xl border border-zinc-200/90 bg-zinc-100 text-left shadow-sm ring-1 ring-black/[0.02] transition-all duration-200 hover:border-indigo-300/80 hover:shadow-md hover:ring-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                  className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-sm border border-pb-border bg-pb-bg text-left transition-all duration-200 hover:border-pb-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg"
                 >
                   <Image
                     src={src}
@@ -482,7 +479,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
                   <span className="absolute left-2 top-2 rounded-md bg-black/45 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-[2px]">
                     {i + 1}
                   </span>
-                  <span className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-indigo-600 shadow-md ring-1 ring-black/5 transition duration-200 group-hover:scale-105 sm:opacity-90 sm:group-hover:opacity-100">
+                  <span className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full border border-pb-border bg-pb-surface text-pb-accent transition duration-200 group-hover:scale-105 sm:opacity-90 sm:group-hover:opacity-100">
                     <ExpandIcon />
                   </span>
                   <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/55 px-2 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-sm transition duration-200 group-hover:opacity-100">
@@ -502,11 +499,11 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.35, ease }}
             onClick={() => setShowAll(true)}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-gradient-to-b from-zinc-50 to-white py-3.5 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-indigo-300 hover:from-indigo-50/40 hover:to-white hover:text-indigo-800"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-pb-border bg-pb-surface py-3.5 text-sm font-medium text-pb-muted transition hover:border-pb-accent/40 hover:text-pb-text"
           >
             <span className="text-lg leading-none">+</span>
             More
-            <span className="rounded-full bg-zinc-200/80 px-2 py-0.5 text-xs font-medium text-zinc-600">{restCount}</span>
+            <span className="rounded-full border border-pb-border bg-pb-bg px-2 py-0.5 text-xs font-medium text-pb-muted">{restCount}</span>
           </motion.button>
         )}
 
@@ -514,7 +511,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
           <button
             type="button"
             onClick={() => setShowAll(false)}
-            className="mt-3 w-full py-2 text-center text-xs font-medium text-zinc-500 underline-offset-2 hover:text-indigo-600 hover:underline"
+            className="mt-3 w-full py-2 text-center text-xs font-medium text-pb-muted underline-offset-2 hover:text-pb-accent hover:underline"
           >
             Show less
           </button>
@@ -600,7 +597,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
                       className="flex flex-col items-center justify-center gap-4 py-16"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-[#60a5fa]" aria-hidden />
+                      <div className="h-10 w-10 animate-spin rounded-full border-2 border-pb-border border-t-pb-accent" aria-hidden />
                       <p className="text-xs text-white/40">Loading…</p>
                       <img
                         src={currentSrc}
@@ -667,7 +664,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
 
             {zoom > ZOOM_MIN && fitBase && (
               <div className="pointer-events-none absolute bottom-[4.25rem] left-1/2 z-20 flex max-w-[min(92vw,20rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-white/10 bg-black/55 px-2.5 py-1.5 text-[10px] text-white/90 shadow-md backdrop-blur-md sm:bottom-[4.5rem] sm:text-[11px]">
-                <PanHintIcon className="h-3.5 w-3.5 shrink-0 text-[#93c5fd]" />
+                <PanHintIcon className="h-3.5 w-3.5 shrink-0 text-pb-accent" />
                 <span className="leading-snug">Drag to pan</span>
               </div>
             )}
@@ -856,7 +853,7 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
                         aria-current={i === lightbox ? 'true' : undefined}
                         className={`relative h-9 w-9 shrink-0 overflow-hidden rounded-md transition sm:h-11 sm:w-11 ${
                           i === lightbox
-                            ? 'ring-2 ring-[#60a5fa] ring-offset-1 ring-offset-black/40'
+                            ? 'ring-2 ring-pb-accent ring-offset-1 ring-offset-black/40'
                             : 'opacity-55 ring-1 ring-white/15 hover:opacity-100'
                         }`}
                       >

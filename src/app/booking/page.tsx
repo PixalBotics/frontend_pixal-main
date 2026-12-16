@@ -22,9 +22,9 @@ export default function BookingPage() {
       />
 
       {/* Calendly Booking Section */}
-      <section className="w-full bg-gradient-to-b from-gray-50 via-white to-gray-50 py-16 sm:py-20 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-          <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-200">
+      <section className="w-full border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-sm border border-pb-border bg-pb-secondary">
             {/* Calendly Widget Container - Inline */}
             <div 
               className="calendly-inline-widget" 
@@ -35,8 +35,8 @@ export default function BookingPage() {
 
           {/* Additional Info */}
           <div className="mt-8 text-center">
-            <p className="text-gray-600 text-sm sm:text-base">
-              Can&apos;t find a suitable time? <a href="/contact" className="text-blue-600 hover:text-blue-700 font-semibold">Contact us directly</a>
+            <p className="text-sm text-pb-muted sm:text-base">
+              Can&apos;t find a suitable time? <a href="/contact" className="font-medium text-pb-accent hover:text-[#6849e8]">Contact us directly</a>
             </p>
           </div>
         </div>
@@ -44,4 +44,3 @@ export default function BookingPage() {
     </>
   );
 }
-

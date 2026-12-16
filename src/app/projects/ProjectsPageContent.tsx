@@ -13,14 +13,6 @@ import ListPagination from '@/components/ui/ListPagination';
 import { useRefetchOnWindowFocus } from '@/hooks';
 import { type PaginationMeta } from '@/lib/pagination';
 
-const GRADIENTS = [
-  'from-blue-500 to-cyan-500',
-  'from-purple-500 to-pink-500',
-  'from-indigo-500 to-blue-500',
-  'from-green-500 to-emerald-500',
-  'from-orange-500 to-red-500',
-  'from-violet-500 to-purple-500',
-] as const;
 const ICONS = [RocketIcon, SparklesIcon, ZapIcon];
 
 const PAGE_SIZE = 9;
@@ -108,23 +100,12 @@ function ProjectsPageInner() {
       />
       <section
         ref={sectionRef}
-        className="relative w-full overflow-hidden bg-gradient-to-b from-gray-50 via-white to-gray-50 py-16 sm:py-20 lg:py-24"
+        className="relative w-full overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24"
       >
-        <div className="absolute inset-0 opacity-5">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 2px 2px, rgba(59, 130, 246, 0.15) 1px, transparent 0)',
-              backgroundSize: '40px 40px',
-            }}
-          />
-        </div>
-
         <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-500">
-              <div className="mb-3 h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+            <div className="flex flex-col items-center justify-center py-16 text-pb-muted">
+              <div className="mb-3 h-10 w-10 animate-spin rounded-full border-2 border-pb-border border-t-pb-accent" />
               <p>Loading projects...</p>
             </div>
           ) : projects.length === 0 ? (
@@ -133,7 +114,6 @@ function ProjectsPageInner() {
             <>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
                 {projects.map((project, index) => {
-                  const gradient = GRADIENTS[index % GRADIENTS.length];
                   const Icon = ICONS[index % ICONS.length];
                   const imageSrc = getProjectImage(project, index);
                   return (
@@ -143,7 +123,6 @@ function ProjectsPageInner() {
                       imageSrc={imageSrc}
                       index={index}
                       isInView={isInView}
-                      gradient={gradient}
                       Icon={Icon}
                       descriptionPreview={projectDescriptionPreview(project.description)}
                       imagePriority={index < 3}
@@ -173,9 +152,9 @@ function ProjectsPageFallback() {
         badge="Portfolio"
         topic="backend"
       />
-      <section className="w-full py-16 sm:py-20">
-        <div className="container mx-auto flex flex-col items-center justify-center px-4 py-16 text-gray-500">
-          <div className="mb-3 h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+      <section className="w-full border-b border-pb-border bg-pb-bg py-16 sm:py-20">
+        <div className="container mx-auto flex flex-col items-center justify-center px-4 py-16 text-pb-muted">
+          <div className="mb-3 h-10 w-10 animate-spin rounded-full border-2 border-pb-border border-t-pb-accent" />
           <p>Loading projects...</p>
         </div>
       </section>

@@ -6,6 +6,14 @@
         "href": "/"
       },
       {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "Services",
+        "href": "/services"
+      },
+      {
         "label": "Projects",
         "href": "/projects"
       },
@@ -14,34 +22,34 @@
         "href": "/team"
       },
       {
-        "label": "Blogs",
+        "label": "Insights",
         "href": "/blogs"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact"
       }
     ],
     "cta": {
-      "label": "Get Started",
-      "href": "/booking"
+      "label": "Contact Us",
+      "href": "/contact"
     }
   },
   "hero": {
-    "badge": "Pixalbotics · Technology Partner",
-    "titleLine1": "We Build Intelligent",
-    "titleGradientSoftware": "Software",
-    "titleLine2Amp": "&",
-    "titleGradientSmart": "Smart",
-    "titleGradientAccent": "Solutions",
-    "subtitle": "From custom SaaS platforms and AI-powered products to mobile apps, CRM & GoHighLevel, and digital marketing—we are your full-service software development partner. One team, every deliverable.",
+    "badge": "WE BUILD WHAT'S NEXT",
+    "titleLine1": "Engineering",
+    "titleLine2": "the Next Generation",
+    "titleLine3Before": "of",
+    "titleAccent": "Digital",
+    "titleLine3After": "Experiences.",
+    "titleGradientSoftware": "Digital",
+    "titleLine2Amp": "",
+    "titleGradientSmart": "",
+    "titleGradientAccent": "Experiences.",
+    "subtitle": "We build intelligent software, scalable digital products and innovative technology solutions that help ambitious businesses move forward.",
     "primaryCta": {
-      "label": "Start Your Project",
-      "href": "/booking"
+      "label": "Explore Our Work",
+      "href": "/projects"
     },
     "secondaryCta": {
-      "label": "Explore Services",
-      "href": "/services"
+      "label": "Let's Talk",
+      "href": "/contact"
     },
     "serviceChips": [
       {

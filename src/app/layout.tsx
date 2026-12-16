@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Layout from "@/components/Layout";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -15,6 +15,25 @@ import {
   GLOBAL_TITLE,
   SITE_URL,
 } from "@/lib/seo";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+/** Neo-grotesque / modern geometric display — matches hero reference */
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-display-family",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 const FULL_DESCRIPTION = GLOBAL_DESCRIPTION;
 
@@ -246,7 +265,10 @@ export default function RootLayout({
     ],
   };
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLMs full context" />
@@ -261,18 +283,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           }}
         />
       </head>
-      <body
-        style={
-          {
-            "--font-geist-sans":
-              'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-            "--font-geist-mono":
-              '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Monaco, monospace',
-          } as CSSProperties
-        }
-        className="antialiased"
-        suppressHydrationWarning
-      >
+      <body className="antialiased bg-pb-bg text-pb-text" suppressHydrationWarning>
+
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-PMBJH9JQ"

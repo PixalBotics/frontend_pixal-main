@@ -24,11 +24,11 @@ export default function ListPagination({
 
   return (
     <nav
-      className={`mt-10 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-8 sm:flex-row ${className}`}
+      className={`mt-10 flex flex-col items-center justify-between gap-4 border-t border-pb-border pt-8 sm:flex-row ${className}`}
       aria-label="Pagination"
     >
-      <p className="text-sm text-gray-600">
-        <span className="font-medium text-gray-900">
+      <p className="text-sm text-pb-muted">
+        <span className="font-medium text-pb-text">
           Page {page} of {totalPages}
         </span>
         {total > 0 ? (
@@ -42,7 +42,7 @@ export default function ListPagination({
           type="button"
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={isLoading || page <= 1}
-          className="min-w-[5rem] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-w-[5rem] rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-text transition hover:border-pb-accent/40 disabled:cursor-not-allowed disabled:opacity-45"
         >
           Previous
         </button>
@@ -50,7 +50,7 @@ export default function ListPagination({
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={isLoading || page >= totalPages}
-          className="min-w-[5rem] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-w-[5rem] rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-text transition hover:border-pb-accent/40 disabled:cursor-not-allowed disabled:opacity-45"
         >
           Next
         </button>
