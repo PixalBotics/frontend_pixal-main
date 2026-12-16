@@ -91,6 +91,103 @@ body {
   letter-spacing: -0.011em;
 }
 
+/* Section ambient glow — brand light wash behind content */
+.pb-ambient-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.pb-ambient-glow::before,
+.pb-ambient-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.55;
+  will-change: transform, opacity;
+}
+
+.pb-ambient-glow--accent::before {
+  background: color-mix(in srgb, var(--pb-accent) 35%, transparent);
+}
+
+.pb-ambient-glow--blue::before {
+  background: color-mix(in srgb, var(--pb-accent-blue) 32%, transparent);
+}
+
+.pb-ambient-glow--mixed::before {
+  background: color-mix(in srgb, var(--pb-accent) 30%, transparent);
+}
+
+.pb-ambient-glow--mixed::after {
+  background: color-mix(in srgb, var(--pb-accent-blue) 26%, transparent);
+}
+
+.pb-ambient-glow--right::before {
+  top: 8%;
+  right: -12%;
+  width: min(52vw, 34rem);
+  height: min(52vw, 34rem);
+}
+
+.pb-ambient-glow--right::after {
+  bottom: 5%;
+  right: 18%;
+  width: min(36vw, 22rem);
+  height: min(36vw, 22rem);
+  opacity: 0.4;
+}
+
+.pb-ambient-glow--left::before {
+  top: 12%;
+  left: -14%;
+  width: min(52vw, 34rem);
+  height: min(52vw, 34rem);
+}
+
+.pb-ambient-glow--left::after {
+  bottom: 8%;
+  left: 16%;
+  width: min(34vw, 20rem);
+  height: min(34vw, 20rem);
+  opacity: 0.38;
+}
+
+.pb-ambient-glow--center::before {
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 42rem);
+  height: min(50vw, 28rem);
+  transform: translate(-50%, -50%);
+  opacity: 0.42;
+}
+
+.pb-ambient-glow--both::before {
+  top: -10%;
+  left: -8%;
+  width: min(48vw, 30rem);
+  height: min(48vw, 30rem);
+}
+
+.pb-ambient-glow--both::after {
+  bottom: -12%;
+  right: -10%;
+  width: min(48vw, 30rem);
+  height: min(48vw, 30rem);
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-ambient-glow::before,
+  .pb-ambient-glow::after {
+    filter: blur(56px);
+    opacity: 0.35;
+  }
+}
+
 /* Instant focus rings — keyboard users */
 a:focus-visible,
 button:focus-visible,

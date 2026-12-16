@@ -7,6 +7,7 @@ import Button from './ui/Button';
 import Container from './ui/Container';
 import SectionHeading from './ui/SectionHeading';
 import FadeIn, { Stagger, StaggerItem } from './ui/FadeIn';
+import AmbientGlow from './ui/AmbientGlow';
 import EmptyState from './ui/EmptyState';
 import { testimonialsApi, type Testimonial } from '@/api';
 import { useRefetchOnWindowFocus } from '@/hooks';
@@ -42,8 +43,9 @@ export default function Testimonials({
   const currentTestimonials = testimonials.slice(startIndex, startIndex + testimonialsPerPage);
 
   return (
-    <section className="border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
+      <AmbientGlow tone="blue" side="right" />
+      <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
             eyebrow="09 / Testimonials"

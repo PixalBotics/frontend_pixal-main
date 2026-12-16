@@ -7,6 +7,7 @@ import Button from './ui/Button';
 import Container from './ui/Container';
 import SectionHeading from './ui/SectionHeading';
 import FadeIn, { Stagger, StaggerItem } from './ui/FadeIn';
+import AmbientGlow from './ui/AmbientGlow';
 import EmptyState from './ui/EmptyState';
 import ListPagination from './ui/ListPagination';
 import { blogsApi, type Blog } from '@/api';
@@ -75,8 +76,9 @@ export default function BlogSection({ initialBlogs = [] }: { initialBlogs?: Blog
   useRefetchOnWindowFocus(fetchBlogs);
 
   return (
-    <section className="border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+      <AmbientGlow tone="accent" side="left" />
+      <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
             eyebrow="10 / Insights"

@@ -8,6 +8,7 @@ import Button from './ui/Button';
 import Container from './ui/Container';
 import SectionHeading from './ui/SectionHeading';
 import FadeIn from './ui/FadeIn';
+import AmbientGlow from './ui/AmbientGlow';
 import EmptyState from './ui/EmptyState';
 import ListPagination from './ui/ListPagination';
 import { projectsApi, type Project, getProjectDisplayImage } from '@/api';
@@ -71,9 +72,10 @@ export default function Projects({ initialProjects = [] }: { initialProjects?: P
   return (
     <section
       ref={sectionRef}
-      className="border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24"
+      className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24"
     >
-      <Container>
+      <AmbientGlow tone="accent" side="both" />
+      <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
             eyebrow="07 / Projects"

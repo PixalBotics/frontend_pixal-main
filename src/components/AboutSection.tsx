@@ -9,14 +9,16 @@ import Container from '@/components/ui/Container';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Button from '@/components/ui/Button';
 import FadeIn, { Stagger, StaggerItem } from '@/components/ui/FadeIn';
+import AmbientGlow from '@/components/ui/AmbientGlow';
 import CornerTilt from '@/components/ui/CornerTilt';
 
 const ab = siteContent.aboutSection;
 
 export default function AboutSection() {
   return (
-    <section className="border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+      <AmbientGlow tone="mixed" side="right" />
+      <Container className="relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <FadeIn className="lg:col-span-6">
             <SectionHeading

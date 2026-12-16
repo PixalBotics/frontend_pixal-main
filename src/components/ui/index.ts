@@ -4,6 +4,7 @@ export { default as Container } from './Container';
 export { default as SectionHeading } from './SectionHeading';
 export { default as FadeIn, Stagger, StaggerItem, Entrance } from './FadeIn';
 export { default as Reveal } from './Reveal';
+export { default as AmbientGlow } from './AmbientGlow';
 export { default as Card } from './Card';
 export { default as StatCard } from './StatCard';
 export { default as ConfirmModal } from './ConfirmModal';

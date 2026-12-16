@@ -4,6 +4,7 @@ import React, { useState, type ComponentType } from 'react';
 import { SiLinkedin, SiTrustpilot } from 'react-icons/si';
 import Container from '@/components/ui/Container';
 import FadeIn from '@/components/ui/FadeIn';
+import AmbientGlow from '@/components/ui/AmbientGlow';
 
 type IconProps = { className?: string; size?: number };
 
@@ -74,8 +75,9 @@ export default function TrustSection() {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
-    <section className="border-b border-pb-border bg-pb-bg py-10 sm:py-12">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-10 sm:py-12">
+      <AmbientGlow tone="blue" side="left" />
+      <Container className="relative z-10">
         <FadeIn className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-pb-muted">
             Verified presence
