@@ -255,57 +255,78 @@ export default function ProjectsPage() {
     });
   };
 
+  const cardGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(16rem, 1fr))',
+    gap: 'var(--space-md)',
+  } as const;
+
   return (
     <AdminPageLayout>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:mb-8">
+      <div className="admin-page-head">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Portfolio projects</h1>
-          <p className="mt-2 text-gray-600">Create and manage projects — cover image plus up to {MAX_GALLERY} gallery images</p>
+          <h1 className="admin-title">Portfolio projects</h1>
+          <p className="admin-lede">
+            Create and manage projects: cover image plus up to {MAX_GALLERY} gallery images
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={openNewModal}
-          className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700"
-        >
-          + Add project
+        <button type="button" onClick={openNewModal} className="admin-btn admin-btn--primary">
+          Add project
         </button>
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
         </div>
       ) : (
         <>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div style={cardGridStyle}>
           {projects.map((project) => {
             const imgUrl = getProjectDisplayImage(project);
             const galleryCount = project.images?.length ?? 0;
             return (
-              <div key={project._id} className="overflow-hidden rounded-lg bg-white shadow-md">
+              <div key={project._id} className="admin-panel">
                 {imgUrl ? (
-                  <img src={imgUrl} alt={project.name} className="h-48 w-full bg-gray-100 object-cover" />
+                  <img src={imgUrl} alt={project.name} style={{ height: '12rem', width: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <div className="flex h-48 items-center justify-center bg-gray-100 text-sm text-gray-400">No cover</div>
+                  <div className="admin-empty" style={{ minHeight: '12rem', padding: 'var(--space-md)' }}>
+                    No cover
+                  </div>
                 )}
-                <div className="p-6">
-                  <h3 className="mb-2 text-lg font-bold text-gray-900">{project.name}</h3>
+                <div className="admin-panel__pad">
+                  <h3 className="admin-section-title" style={{ marginBottom: 'var(--space-2xs)' }}>
+                    {project.name}
+                  </h3>
                   {galleryCount > 0 && (
-                    <p className="mb-2 text-xs font-medium text-blue-600">{galleryCount} gallery image{galleryCount !== 1 ? 's' : ''}</p>
+                    <span className="admin-badge admin-badge--accent">
+                      {galleryCount} gallery image{galleryCount !== 1 ? 's' : ''}
+                    </span>
                   )}
-                  <p className="mb-4 line-clamp-3 text-sm text-gray-600">
+                  <p
+                    className="admin-lede"
+                    style={{
+                      marginTop: 'var(--space-sm)',
+                      marginBottom: 'var(--space-md)',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
                     {project.description
                       ? (() => {
                           const p = project.description.replace(/<[^>]*>/g, '').trim();
-                          return p ? `${p.slice(0, 150)}${p.length > 150 ? '…' : ''}` : '—';
+                          return p ? `${p.slice(0, 150)}${p.length > 150 ? '…' : ''}` : 'n/a';
                         })()
-                      : '—'}
+                      : 'n/a'}
                   </p>
-                  <div className="flex gap-2">
+                  <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
                     <button
                       type="button"
                       onClick={() => handleEdit(project)}
-                      className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+                      className="admin-btn admin-btn--primary"
+                      style={{ flex: 1 }}
                     >
                       Edit
                     </button>
@@ -313,16 +334,10 @@ export default function ProjectsPage() {
                       type="button"
                       onClick={() => handleDeleteClick(project)}
                       disabled={deletingId === project._id}
-                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="admin-btn admin-btn--danger"
+                      style={{ flex: 1 }}
                     >
-                      {deletingId === project._id ? (
-                        <>
-                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                          Deleting…
-                        </>
-                      ) : (
-                        'Delete'
-                      )}
+                      {deletingId === project._id ? 'Deleting…' : 'Delete'}
                     </button>
                   </div>
                 </div>
@@ -331,16 +346,17 @@ export default function ProjectsPage() {
           })}
         </div>
         {pagination && pagination.totalPages > 1 && (
-          <div className="mt-6 px-4 py-3 border border-gray-200 rounded-lg flex items-center justify-between text-sm text-gray-600 bg-white">
+          <div className="admin-panel" style={{ marginTop: 'var(--space-md)' }}>
+            <div className="admin-pagination" style={{ borderTop: 0 }}>
             <span>
               Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
             </span>
-            <div className="flex gap-2">
+            <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="admin-btn admin-btn--ghost"
               >
                 Previous
               </button>
@@ -348,10 +364,11 @@ export default function ProjectsPage() {
                 type="button"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= pagination.totalPages}
-                className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="admin-btn admin-btn--ghost"
               >
                 Next
               </button>
+            </div>
             </div>
           </div>
         )}
@@ -359,22 +376,27 @@ export default function ProjectsPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="mb-4 text-xl font-bold">{editingProject ? 'Edit project' : 'New project'}</h2>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Name *</label>
+        <div className="admin-modal-backdrop">
+          <div
+            className="admin-modal"
+            role="dialog"
+            aria-modal="true"
+            style={{ maxWidth: '48rem', maxHeight: '92vh', overflowY: 'auto' }}
+          >
+            <h2 className="admin-section-title">{editingProject ? 'Edit project' : 'New project'}</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Name *</label>
                 <input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="admin-input"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Description</label>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Description</label>
                 <RichTextEditor
                   value={formData.description}
                   onChange={(description) => setFormData((prev) => ({ ...prev, description }))}
@@ -384,30 +406,41 @@ export default function ProjectsPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Cover image (thumbnail)</label>
-                <p className="mb-2 text-xs text-gray-500">Sent as <code className="rounded bg-gray-100 px-1">coverImage</code>. Optional.</p>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={onCoverSelect}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 file:mr-3"
-                />
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Cover image (thumbnail)</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  Sent as <code>coverImage</code>. Optional.
+                </p>
+                <input type="file" accept="image/*" onChange={onCoverSelect} className="admin-input" />
                 {displayCoverUrl && (
-                  <div className="mt-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                    <div className="flex max-h-64 min-h-[10rem] items-center justify-center p-2">
-                      <img src={displayCoverUrl} alt="" className="max-h-60 w-full object-contain" />
+                  <div className="admin-panel" style={{ marginTop: 'var(--space-sm)' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        maxHeight: '16rem',
+                        minHeight: '10rem',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: 'var(--space-sm)',
+                      }}
+                    >
+                      <img src={displayCoverUrl} alt="" style={{ maxHeight: '15rem', width: '100%', objectFit: 'contain' }} />
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white px-2 py-2">
-                      <p className="min-w-0 flex-1 truncate text-xs text-gray-500">
+                    <div
+                      className="admin-panel__pad"
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 'var(--space-sm)',
+                        borderTop: 'var(--rule-hair) solid var(--color-rule)',
+                      }}
+                    >
+                      <p className="admin-lede" style={{ flex: 1, margin: 0 }}>
                         {coverFile?.name ?? (existingCoverUrl ? 'Current cover' : '')}
                       </p>
                       {coverFile && (
-                        <button
-                          type="button"
-                          onClick={openCoverCropModal}
-                          className="shrink-0 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-                        >
+                        <button type="button" onClick={openCoverCropModal} className="admin-btn admin-btn--ghost">
                           Crop
                         </button>
                       )}
@@ -418,7 +451,7 @@ export default function ProjectsPage() {
                             setCoverFile(null);
                             if (editingProject) setCoverRemoved(true);
                           }}
-                          className="shrink-0 rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+                          className="admin-btn admin-btn--danger"
                         >
                           Remove cover
                         </button>
@@ -428,11 +461,14 @@ export default function ProjectsPage() {
                 )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Gallery images</label>
-                <p className="mb-2 text-xs text-gray-500">
-                  Up to {MAX_GALLERY} files, sent as repeated <code className="rounded bg-gray-100 px-1">images</code> fields. Remove any row before save to drop it.
-                  {editingProject ? ' On save we send which existing paths to keep (retainedGallery) plus any new files.' : ''}
+              <div className="admin-field">
+                <label className="admin-label">Gallery images</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  Up to {MAX_GALLERY} files, sent as repeated <code>images</code> fields. Remove any row before save to
+                  drop it.
+                  {editingProject
+                    ? ' On save we send which existing paths to keep (retainedGallery) plus any new files.'
+                    : ''}
                 </p>
                 <input
                   type="file"
@@ -443,49 +479,52 @@ export default function ProjectsPage() {
                     addGalleryFiles(e.target.files);
                     e.target.value = '';
                   }}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 file:mr-3 disabled:opacity-50"
+                  className="admin-input"
                 />
                 {galleryItems.length > 0 && (
-                  <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  <ul
+                    style={{
+                      marginTop: 'var(--space-sm)',
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(6rem, 1fr))',
+                      gap: 'var(--space-sm)',
+                      listStyle: 'none',
+                      padding: 0,
+                    }}
+                  >
                     {galleryItems.map((g) => (
-                      <li key={g.id} className="group relative overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-                        <img src={g.previewUrl} alt="" className="aspect-square w-full object-cover" />
+                      <li key={g.id} className="admin-panel" style={{ position: 'relative' }}>
+                        <img src={g.previewUrl} alt="" style={{ aspectRatio: '1', width: '100%', objectFit: 'cover' }} />
                         <button
                           type="button"
                           onClick={() => removeGalleryEntry(g.id)}
-                          className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white shadow hover:bg-red-700"
+                          className="admin-btn admin-btn--danger"
+                          style={{ position: 'absolute', top: 4, right: 4, minHeight: 28, padding: '0 6px', fontSize: 'var(--text-xs)' }}
                         >
                           Remove
                         </button>
-                        {g.file && <p className="truncate px-1 py-1 text-[10px] text-gray-500">{g.file.name}</p>}
+                        {g.file && (
+                          <p className="admin-lede" style={{ margin: 0, padding: '2px 4px', fontSize: '10px' }}>
+                            {g.file.name}
+                          </p>
+                        )}
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
 
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="submit"
-                  disabled={submitLoading}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitLoading ? (
-                    <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                      {editingProject ? 'Updating…' : 'Creating…'}
-                    </>
-                  ) : editingProject ? (
-                    'Save changes'
-                  ) : (
-                    'Create project'
-                  )}
+              <div className="admin-modal__actions">
+                <button type="submit" disabled={submitLoading} className="admin-btn admin-btn--primary">
+                  {submitLoading
+                    ? editingProject
+                      ? 'Updating…'
+                      : 'Creating…'
+                    : editingProject
+                      ? 'Save changes'
+                      : 'Create project'}
                 </button>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="flex-1 rounded-lg bg-gray-200 px-4 py-2 text-gray-800 hover:bg-gray-300"
-                >
+                <button type="button" onClick={closeModal} className="admin-btn admin-btn--ghost">
                   Cancel
                 </button>
               </div>

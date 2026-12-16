@@ -58,122 +58,138 @@ export default function AdminSecurityPage() {
 
   const t = data?.totals;
 
+  const twoColStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+    gap: 'var(--space-md)',
+    marginBottom: 'var(--space-lg)',
+  } as const;
+
   return (
     <AdminPageLayout>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Security Operations</h1>
-        <p className="mt-2 text-gray-600">
-          Failed logins, WAF blocks, rate limits, and IP bans — all on your own API.
-        </p>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-title">Security Operations</h1>
+          <p className="admin-lede">Failed logins, WAF blocks, rate limits, and IP bans on your own API.</p>
+        </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
         </div>
       ) : (
         <>
-          <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="admin-stat-grid" style={{ marginBottom: 'var(--space-lg)' }}>
             {[
-              { label: 'Failed logins (7d)', value: t?.failedLogins ?? 0, border: 'border-l-red-500' },
-              { label: 'Blocked requests', value: t?.blockedRequests ?? 0, border: 'border-l-orange-500' },
-              { label: 'Critical alerts', value: t?.criticalAlerts ?? 0, border: 'border-l-rose-600' },
-              { label: 'Rate-limit hits', value: t?.rateLimitHits ?? 0, border: 'border-l-yellow-500' },
-              { label: 'Active IP blocks', value: t?.activeBlocks ?? 0, border: 'border-l-slate-600' },
+              { label: 'Failed logins (7d)', value: t?.failedLogins ?? 0 },
+              { label: 'Blocked requests', value: t?.blockedRequests ?? 0 },
+              { label: 'Critical alerts', value: t?.criticalAlerts ?? 0 },
+              { label: 'Rate-limit hits', value: t?.rateLimitHits ?? 0 },
+              { label: 'Active IP blocks', value: t?.activeBlocks ?? 0 },
             ].map((s) => (
-              <div key={s.label} className={`rounded-lg border-l-4 bg-white p-5 shadow-md ${s.border}`}>
-                <p className="text-sm text-gray-600">{s.label}</p>
-                <p className="mt-2 text-2xl font-bold text-gray-900">{s.value}</p>
+              <div key={s.label} className="admin-stat">
+                <p className="admin-stat__label">{s.label}</p>
+                <p className="admin-stat__value">{s.value}</p>
               </div>
             ))}
           </div>
 
-          <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-lg bg-white p-6 shadow-md">
-              <h2 className="mb-4 text-lg font-bold text-gray-900">Block IP</h2>
-              <form onSubmit={onBlock} className="space-y-3">
-                <input
-                  value={ip}
-                  onChange={(e) => setIp(e.target.value)}
-                  placeholder="IP address"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                  required
-                />
-                <input
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Reason (optional)"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                />
-                <button
-                  type="submit"
-                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                >
+          <div style={twoColStyle}>
+            <div className="admin-panel admin-panel__pad">
+              <h2 className="admin-section-title">Block IP</h2>
+              <form onSubmit={onBlock}>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-sm)' }}>
+                  <input
+                    value={ip}
+                    onChange={(e) => setIp(e.target.value)}
+                    placeholder="IP address"
+                    className="admin-input"
+                    required
+                  />
+                </div>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <input
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Reason (optional)"
+                    className="admin-input"
+                  />
+                </div>
+                <button type="submit" className="admin-btn admin-btn--danger" style={{ border: 'var(--rule-hair) solid var(--color-error)' }}>
                   Block
                 </button>
               </form>
             </div>
 
-            <div className="rounded-lg bg-white p-6 shadow-md">
-              <h2 className="mb-4 text-lg font-bold text-gray-900">Blocked IPs</h2>
-              <ul className="max-h-64 space-y-2 overflow-y-auto text-sm">
+            <div className="admin-panel admin-panel__pad">
+              <h2 className="admin-section-title">Blocked IPs</h2>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '16rem', overflowY: 'auto', fontSize: 'var(--text-sm)' }}>
                 {(data?.blockedIps || []).map((row) => (
-                  <li key={row._id} className="flex items-center justify-between gap-3 border-b border-gray-100 py-2">
+                  <li
+                    key={row._id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 'var(--space-sm)',
+                      paddingBlock: 'var(--space-sm)',
+                      borderBottom: 'var(--rule-hair) solid var(--color-rule)',
+                    }}
+                  >
                     <div>
-                      <p className="font-mono font-semibold">{row.ip}</p>
-                      <p className="text-xs text-gray-500">{row.reason || '—'}</p>
+                      <p style={{ margin: 0, fontFamily: 'monospace', fontWeight: 600 }}>{row.ip}</p>
+                      <p className="admin-lede" style={{ margin: 0 }}>
+                        {row.reason || 'n/a'}
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onUnblock(row.ip)}
-                      className="text-blue-600 hover:underline"
-                    >
+                    <button type="button" onClick={() => onUnblock(row.ip)} className="admin-link">
                       Unblock
                     </button>
                   </li>
                 ))}
-                {!data?.blockedIps?.length && (
-                  <li className="text-gray-500">No blocked IPs</li>
-                )}
+                {!data?.blockedIps?.length && <li className="admin-empty" style={{ padding: 'var(--space-md)' }}>No blocked IPs</li>}
               </ul>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg bg-white shadow-md">
-            <div className="border-b border-gray-100 px-6 py-4">
-              <h2 className="text-lg font-bold text-gray-900">Recent security events</h2>
+          <div className="admin-panel">
+            <div className="admin-panel__head">
+              <h2 className="admin-section-title" style={{ margin: 0 }}>
+                Recent security events
+              </h2>
             </div>
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-600">
-                <tr>
-                  <th className="px-4 py-3">When</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">IP</th>
-                  <th className="px-4 py-3">Detail</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(data?.recent || []).map((ev) => (
-                  <tr key={ev._id} className="border-t border-gray-100">
-                    <td className="px-4 py-2 whitespace-nowrap text-gray-500">
-                      {ev.createdAt ? new Date(ev.createdAt).toLocaleString() : '—'}
-                    </td>
-                    <td className="px-4 py-2">{ev.type}</td>
-                    <td className="px-4 py-2 font-mono text-xs">{ev.ip || '—'}</td>
-                    <td className="px-4 py-2 max-w-md truncate">
-                      {[ev.message, ev.email, ev.path].filter(Boolean).join(' · ') || '—'}
-                    </td>
-                  </tr>
-                ))}
-                {!data?.recent?.length && (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
-                      No security events yet.
-                    </td>
+                    <th>When</th>
+                    <th>Type</th>
+                    <th>IP</th>
+                    <th>Detail</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(data?.recent || []).map((ev) => (
+                    <tr key={ev._id}>
+                      <td>{ev.createdAt ? new Date(ev.createdAt).toLocaleString() : 'n/a'}</td>
+                      <td>{ev.type}</td>
+                      <td style={{ fontFamily: 'monospace', fontSize: 'var(--text-xs)' }}>{ev.ip || 'n/a'}</td>
+                      <td style={{ maxWidth: '24rem', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {[ev.message, ev.email, ev.path].filter(Boolean).join(', ') || 'n/a'}
+                      </td>
+                    </tr>
+                  ))}
+                  {!data?.recent?.length && (
+                    <tr>
+                      <td colSpan={4} className="admin-empty">
+                        No security events yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </>
       )}

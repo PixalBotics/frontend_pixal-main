@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Header from './Header';
 import Footer from './Footer';
 import VisitorBeacon from './VisitorBeacon';
+import ConvergeWidget from './ConvergeWidget';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -15,7 +16,12 @@ export default function Layout({ children }: LayoutProps) {
   const isAdminRoute = pathname?.startsWith('/admin');
 
   if (isAdminRoute) {
-    return <>{children}</>;
+    return (
+      <>
+        <ConvergeWidget />
+        {children}
+      </>
+    );
   }
 
   return (
@@ -26,6 +32,7 @@ export default function Layout({ children }: LayoutProps) {
         {children}
       </main>
       <Footer />
+      <ConvergeWidget />
     </div>
   );
 }

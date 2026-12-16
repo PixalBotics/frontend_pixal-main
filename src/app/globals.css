@@ -320,18 +320,23 @@ textarea::placeholder {
   color: color-mix(in srgb, var(--pb-text-muted) 80%, transparent);
 }
 
-/* Admin shell keeps light forms */
+/* Admin (Cobalt) keeps light forms — login uses .admin-login, not .admin-shell */
 .admin-shell input:not([type="file"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]),
 .admin-shell textarea,
-.admin-shell select {
-  color: #171717;
-  background-color: #ffffff;
-  border-color: #d1d5db;
+.admin-shell select,
+.admin-login input:not([type="file"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]),
+.admin-login textarea,
+.admin-login select {
+  color: var(--color-ink, #171717);
+  background-color: var(--color-key-face, #ffffff);
+  border-color: var(--color-rule-2, #d1d5db);
 }
 
 .admin-shell input::placeholder,
-.admin-shell textarea::placeholder {
-  color: #9ca3af;
+.admin-shell textarea::placeholder,
+.admin-login input::placeholder,
+.admin-login textarea::placeholder {
+  color: var(--color-muted, #9ca3af);
 }
 
 /* Rich text editor (Quill) — admin / light */

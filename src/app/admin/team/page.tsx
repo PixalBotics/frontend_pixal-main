@@ -177,63 +177,78 @@ export default function TeamPage() {
   const existingPhotoUrl = editingMember ? getDisplayImageUrl(editingMember) : '';
   const displayPhotoUrl = filePreviewUrl ?? (existingPhotoUrl || null);
 
+  const cardGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(16rem, 1fr))',
+    gap: 'var(--space-md)',
+  } as const;
+
   return (
     <AdminPageLayout>
-      <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
-            <p className="text-gray-600 mt-2">Manage team members</p>
-          </div>
-          <button
-            onClick={openNewModal}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            + Add Member
-          </button>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-title">Team Management</h1>
+          <p className="admin-lede">Manage team members</p>
+        </div>
+        <button type="button" onClick={openNewModal} className="admin-btn admin-btn--primary">
+          Add Member
+        </button>
       </div>
 
       {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : (
-          <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
+        </div>
+      ) : (
+        <>
+          <div style={cardGridStyle}>
             {team.map((member) => (
-              <div key={member._id} className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div key={member._id} className="admin-panel">
                 {getDisplayImageUrl(member) && (
                   <img
                     src={getDisplayImageUrl(member)}
                     alt={member.name}
-                    className="w-full h-48 object-cover bg-gray-100"
+                    style={{ width: '100%', height: '12rem', objectFit: 'cover' }}
                   />
                 )}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-1">{member.name}</h3>
+                <div className="admin-panel__pad">
+                  <h3 className="admin-section-title" style={{ marginBottom: 'var(--space-2xs)' }}>
+                    {member.name}
+                  </h3>
                   {(member.role || member.position) && (
-                    <p className="text-sm text-gray-500 mb-2">{member.role || member.position}</p>
+                    <p className="admin-lede" style={{ marginTop: 0 }}>
+                      {member.role || member.position}
+                    </p>
                   )}
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-3">{member.bio ?? '—'}</p>
-                  <div className="flex space-x-2">
+                  <p
+                    className="admin-lede"
+                    style={{
+                      marginBottom: 'var(--space-md)',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {member.bio ? member.bio.replace(/<[^>]*>/g, '').slice(0, 160) : 'n/a'}
+                  </p>
+                  <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
                     <button
+                      type="button"
                       onClick={() => handleEdit(member)}
-                      className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm"
+                      className="admin-btn admin-btn--primary"
+                      style={{ flex: 1 }}
                     >
                       Edit
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteClick(member)}
                       disabled={deletingId === member._id}
-                      className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1"
+                      className="admin-btn admin-btn--danger"
+                      style={{ flex: 1 }}
                     >
-                      {deletingId === member._id ? (
-                        <>
-                          <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          Deleting...
-                        </>
-                      ) : (
-                        'Delete'
-                      )}
+                      {deletingId === member._id ? 'Deleting…' : 'Delete'}
                     </button>
                   </div>
                 </div>
@@ -241,27 +256,29 @@ export default function TeamPage() {
             ))}
           </div>
           {pagination && pagination.totalPages > 1 && (
-            <div className="mt-6 px-4 py-3 border border-gray-200 rounded-lg flex items-center justify-between text-sm text-gray-600 bg-white">
+            <div className="admin-panel" style={{ marginTop: 'var(--space-md)' }}>
+              <div className="admin-pagination" style={{ borderTop: 0 }}>
               <span>
                 Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
               </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1}
-                  className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => p + 1)}
-                  disabled={page >= pagination.totalPages}
-                  className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Next
-                </button>
+                <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page <= 1}
+                    className="admin-btn admin-btn--ghost"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={page >= pagination.totalPages}
+                    className="admin-btn admin-btn--ghost"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -269,80 +286,78 @@ export default function TeamPage() {
         )}
 
         {showModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-bold mb-4">{editingMember ? 'Edit Team Member' : 'Add Team Member'}</h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+          <div className="admin-modal-backdrop">
+            <div
+              className="admin-modal"
+              role="dialog"
+              aria-modal="true"
+              style={{ maxWidth: '42rem', maxHeight: '90vh', overflowY: 'auto' }}
+            >
+              <h2 className="admin-section-title">{editingMember ? 'Edit Team Member' : 'Add Team Member'}</h2>
+              <form onSubmit={handleSubmit}>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label">Name</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+                    className="admin-input"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Roles (select multiple or type custom)</label>
-                  <div className="flex flex-wrap gap-2 mb-2">
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label">Roles (select multiple or type custom)</label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2xs)', marginBottom: 'var(--space-sm)' }}>
                     {ROLE_OPTIONS.map((role) => (
                       <button
                         key={role}
                         type="button"
                         onClick={() => toggleRole(role)}
-                        className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
+                        className={
                           formData.roles.includes(role)
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                        }`}
+                            ? 'admin-btn admin-btn--primary'
+                            : 'admin-btn admin-btn--ghost'
+                        }
                       >
                         {role}
                       </button>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-2 items-center">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)', alignItems: 'center' }}>
                     <input
                       type="text"
                       value={customRoleInput}
                       onChange={(e) => setCustomRoleInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomRole())}
                       placeholder="Type custom role and press Enter or Add"
-                      className="flex-1 min-w-[180px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white text-sm"
+                      className="admin-input"
+                      style={{ flex: 1, minWidth: '11rem' }}
                     />
-                    <button
-                      type="button"
-                      onClick={addCustomRole}
-                      className="px-3 py-2 rounded-lg text-sm border border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100"
-                    >
+                    <button type="button" onClick={addCustomRole} className="admin-btn admin-btn--ghost">
                       Add
                     </button>
                   </div>
                   {formData.roles.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div style={{ marginTop: 'var(--space-sm)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2xs)' }}>
                       {formData.roles.map((role) => (
-                        <span
-                          key={role}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm bg-blue-100 text-blue-800"
-                        >
+                        <span key={role} className="admin-badge admin-badge--accent">
                           {role}
                           <button
                             type="button"
                             onClick={() => removeRole(role)}
-                            className="p-0.5 rounded hover:bg-blue-200"
+                            className="admin-link"
+                            style={{ marginLeft: 'var(--space-2xs)', textDecoration: 'none' }}
                             aria-label={`Remove ${role}`}
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                            ×
                           </button>
                         </span>
                       ))}
                     </div>
                   )}
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label">Bio</label>
                   <RichTextEditor
                     value={formData.bio}
                     onChange={(bio) => setFormData((prev) => ({ ...prev, bio }))}
@@ -351,35 +366,27 @@ export default function TeamPage() {
                     enableImageWithCrop
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Photo (crop before upload)</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={onPhotoSelect}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                  />
+                <div className="admin-field">
+                  <label className="admin-label">Photo (crop before upload)</label>
+                  <input type="file" accept="image/*" onChange={onPhotoSelect} className="admin-input" />
                   {displayPhotoUrl && (
-                    <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 w-full max-h-48">
-                      <img src={displayPhotoUrl} alt="Preview" className="w-full h-40 object-cover" />
-                      <p className="text-xs text-gray-500 px-2 py-1">{formData.photo?.name ?? 'Current photo'}</p>
+                    <div className="admin-panel" style={{ marginTop: 'var(--space-sm)' }}>
+                      <img src={displayPhotoUrl} alt="Preview" style={{ width: '100%', height: '10rem', objectFit: 'cover' }} />
+                      <p className="admin-lede admin-panel__pad" style={{ margin: 0 }}>
+                        {formData.photo?.name ?? 'Current photo'}
+                      </p>
                     </div>
                   )}
                 </div>
-                <div className="flex space-x-2 pt-4">
-                  <button
-                    type="submit"
-                    disabled={submitLoading}
-                    className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
-                  >
-                    {submitLoading ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        {editingMember ? 'Updating...' : 'Creating...'}
-                      </>
-                    ) : (
-                      editingMember ? 'Update' : 'Create'
-                    )}
+                <div className="admin-modal__actions">
+                  <button type="submit" disabled={submitLoading} className="admin-btn admin-btn--primary">
+                    {submitLoading
+                      ? editingMember
+                        ? 'Updating…'
+                        : 'Creating…'
+                      : editingMember
+                        ? 'Update'
+                        : 'Create'}
                   </button>
                   <button
                     type="button"
@@ -387,7 +394,7 @@ export default function TeamPage() {
                       setShowModal(false);
                       setEditingMember(null);
                     }}
-                    className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Cancel
                   </button>

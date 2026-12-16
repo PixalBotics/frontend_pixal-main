@@ -5,16 +5,103 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks';
 
 const menuItems = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
-  { href: '/admin/visitors', label: 'Visitors', icon: '👁' },
-  { href: '/admin/security', label: 'Security', icon: '🛡' },
-  { href: '/admin/users', label: 'Users', icon: '👥' },
-  { href: '/admin/contact', label: 'Contact', icon: '✉️' },
-  { href: '/admin/blogs', label: 'Blogs', icon: '📝' },
-  { href: '/admin/projects', label: 'Projects', icon: '💼' },
-  { href: '/admin/team', label: 'Team', icon: '👤' },
-  { href: '/admin/testimonials', label: 'Testimonials', icon: '⭐' },
-];
+  { href: '/admin/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { href: '/admin/visitors', label: 'Visitors', icon: 'visitors' },
+  { href: '/admin/security', label: 'Security', icon: 'security' },
+  { href: '/admin/users', label: 'Users', icon: 'users' },
+  { href: '/admin/contact', label: 'Contact', icon: 'contact' },
+  { href: '/admin/blogs', label: 'Blogs', icon: 'blogs' },
+  { href: '/admin/projects', label: 'Projects', icon: 'projects' },
+  { href: '/admin/team', label: 'Team', icon: 'team' },
+  { href: '/admin/testimonials', label: 'Testimonials', icon: 'testimonials' },
+] as const;
+
+function NavIcon({ name }: { name: (typeof menuItems)[number]['icon'] | 'logout' | 'close' }) {
+  const common = {
+    className: 'admin-nav-link__icon',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    viewBox: '0 0 24 24',
+    'aria-hidden': true as const,
+  };
+  switch (name) {
+    case 'dashboard':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h7v7H4V4zm9 0h7v5h-7V4zM4 13h7v7H4v-7zm9 3h7v4h-7v-4z" />
+        </svg>
+      );
+    case 'visitors':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'security':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3z" />
+        </svg>
+      );
+    case 'users':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1" />
+          <circle cx="9.5" cy="8" r="3" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 19v-1a3.5 3.5 0 00-2.5-3.35M16 5.1a3 3 0 010 5.8" />
+        </svg>
+      );
+    case 'contact':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4V6z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 7l8 6 8-6" />
+        </svg>
+      );
+    case 'blogs':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 4h10l4 4v12H5V4z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 4v4h4M8 12h8M8 16h6" />
+        </svg>
+      );
+    case 'projects':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 8h18v11H3V8zM8 8V6a2 2 0 012-2h4a2 2 0 012 2v2" />
+        </svg>
+      );
+    case 'team':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="3" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 19a7 7 0 0114 0" />
+        </svg>
+      );
+    case 'testimonials':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7 8h6M7 12h4M5 5h14v10H12l-4 3v-3H5V5z" />
+        </svg>
+      );
+    case 'logout':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10 7V5a2 2 0 012-2h6a2 2 0 012 2v14a2 2 0 01-2 2h-6a2 2 0 01-2-2v-2M14 12H4m0 0l3-3m-3 3l3 3" />
+        </svg>
+      );
+    case 'close':
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
 interface AdminSidebarProps {
   isOpen?: boolean;
@@ -26,27 +113,20 @@ export default function AdminSidebar({ isOpen = true, onClose }: AdminSidebarPro
   const { user, logout } = useAuth();
 
   const sidebar = (
-    <div className="w-64 bg-gray-900 text-white min-h-screen flex flex-col shrink-0">
-      <div className="p-4 lg:p-6 border-b border-gray-800 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg lg:text-xl font-bold">Admin Panel</h1>
-          <p className="text-xs lg:text-sm text-gray-400 mt-1 truncate">Welcome, {user?.name}</p>
+    <div className="admin-sidebar">
+      <div className="admin-sidebar__brand">
+        <div className="min-w-0">
+          <p className="admin-sidebar__title">Admin</p>
+          <p className="admin-sidebar__user">{user?.name ?? 'Signed in'}</p>
         </div>
         {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="lg:hidden p-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white"
-            aria-label="Close menu"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button type="button" onClick={onClose} className="admin-icon-btn lg:hidden" aria-label="Close menu">
+            <NavIcon name="close" />
           </button>
         )}
       </div>
-      <nav className="flex-1 p-3 lg:p-4 overflow-y-auto">
-        <ul className="space-y-1">
+      <nav className="admin-sidebar__nav" aria-label="Admin">
+        <ul className="admin-sidebar__list">
           {menuItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -54,31 +134,28 @@ export default function AdminSidebar({ isOpen = true, onClose }: AdminSidebarPro
                 <Link
                   href={item.href}
                   onClick={onClose}
-                  className={`flex items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-3 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                  }`}
+                  className={`admin-nav-link${isActive ? ' is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
                 >
-                  <span className="text-lg lg:text-xl">{item.icon}</span>
-                  <span className="text-sm lg:text-base">{item.label}</span>
+                  <NavIcon name={item.icon} />
+                  <span>{item.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
-      <div className="p-3 lg:p-4 border-t border-gray-800">
+      <div className="admin-sidebar__foot">
         <button
           type="button"
+          className="admin-sidebar__logout"
           onClick={() => {
             logout();
             onClose?.();
           }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-left"
         >
-          <span>🚪</span>
-          <span className="text-sm lg:text-base">Logout</span>
+          <NavIcon name="logout" />
+          <span>Log out</span>
         </button>
       </div>
     </div>
@@ -86,20 +163,11 @@ export default function AdminSidebar({ isOpen = true, onClose }: AdminSidebarPro
 
   return (
     <>
-      {/* Desktop: always visible */}
-      <aside className="hidden lg:block fixed left-0 top-0 bottom-0 z-20">
+      <aside className="admin-aside-desktop">{sidebar}</aside>
+      <aside className={`admin-aside-mobile${isOpen ? ' is-open' : ''}`} aria-hidden={!isOpen}>
         {sidebar}
       </aside>
-      {/* Mobile: drawer */}
-      <aside
-        className={`fixed left-0 top-0 bottom-0 z-50 transform transition-transform duration-200 ease-out lg:hidden ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        {sidebar}
-      </aside>
-      {/* Desktop spacer so main content is not under sidebar */}
-      <div className="hidden lg:block w-64 shrink-0" />
+      <div className="admin-aside-spacer" aria-hidden="true" />
     </>
   );
 }
