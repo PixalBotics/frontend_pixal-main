@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
-import TrustSection from "@/components/home/TrustSection";
-import AboutSection from "@/components/AboutSection";
-import StatsSection from "@/components/home/StatsSection";
-import Services from "@/components/Services";
 import PartnersSection from "@/components/PartnersSection";
+import AboutSection from "@/components/AboutSection";
+import Services from "@/components/Services";
 import Projects from "@/components/Projects";
-import ProcessSection from "@/components/home/ProcessSection";
 import BlogSection from "@/components/BlogSection";
 import Testimonials from "@/components/Testimonials";
-import FinalCta from "@/components/home/FinalCta";
+import ContactSection from "@/components/ContactSection";
 import FAQ from "@/components/FAQ";
+import HomeArticleSection from "@/components/HomeArticleSection";
+import Reveal from "@/components/motion/Reveal";
 import { getHomeBlogs, getHomeProjects, getHomeTestimonials } from "@/lib/home-data";
 import { CORE_KEYWORDS, GLOBAL_DESCRIPTION, GLOBAL_TITLE, HOME_FAQS, SITE_URL } from "@/lib/seo";
 
@@ -50,16 +49,16 @@ export default async function Home() {
         inLanguage: "en-US",
       },
       {
-        "@type": "FAQPage",
-        "@id": `${siteUrl}/#faq`,
-        mainEntity: HOME_FAQS.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
+    "@type": "FAQPage",
+    "@id": `${siteUrl}/#faq`,
+    mainEntity: HOME_FAQS.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
       },
     ],
   };
@@ -68,17 +67,33 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }} />
       <Hero />
-      <TrustSection />
-      <AboutSection />
-      <StatsSection />
-      <Services />
-      <PartnersSection />
-      <Projects initialProjects={initialProjects} />
-      <ProcessSection />
-      <Testimonials initialTestimonials={initialTestimonials} />
-      <BlogSection initialBlogs={initialBlogs} />
-      <FAQ />
-      <FinalCta />
+      <Reveal>
+        <PartnersSection />
+      </Reveal>
+      <Reveal delay={0.04}>
+        <AboutSection />
+      </Reveal>
+      <Reveal delay={0.06}>
+        <Services />
+      </Reveal>
+      <Reveal>
+        <Projects initialProjects={initialProjects} />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <BlogSection initialBlogs={initialBlogs} />
+      </Reveal>
+      <Reveal>
+        <Testimonials initialTestimonials={initialTestimonials} />
+      </Reveal>
+      <Reveal delay={0.04}>
+        <HomeArticleSection />
+      </Reveal>
+      <Reveal>
+        <FAQ />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <ContactSection />
+      </Reveal>
     </>
   );
 }

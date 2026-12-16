@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useReducedMotion } from 'framer-motion';
-import { NAV_LOGO } from '@/images';
+import { images } from '@/images';
 
 interface LogoProps {
   className?: string;
@@ -12,42 +11,26 @@ interface LogoProps {
 }
 
 export default function Logo({ className = '', showText = true }: LogoProps) {
-  const reduceMotion = useReducedMotion();
-  const [introFlip, setIntroFlip] = useState(false);
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const id = window.requestAnimationFrame(() => setIntroFlip(true));
-    return () => window.cancelAnimationFrame(id);
-  }, [reduceMotion]);
-
   return (
-    <Link
-      href="/"
-      className={`group inline-flex h-full items-center gap-2.5 sm:gap-3 ${className}`}
-      aria-label="Pixalbotics home"
-    >
-      <span className="relative block h-9 w-11 shrink-0 [perspective:480px] sm:h-10 sm:w-12">
-        <span
-          className={`pb-logo-mark relative block h-full w-full ${
-            introFlip ? 'pb-logo-mark--intro' : ''
-          }`}
-          onAnimationEnd={() => setIntroFlip(false)}
-        >
-          <Image
-            src={NAV_LOGO}
-            alt="Pixalbotics"
-            fill
-            sizes="48px"
-            className="object-contain object-center"
-            priority
-          />
-        </span>
+    <Link href="/" className={`site-logo group flex items-center gap-3 ${className}`} aria-label="Pixalbotics home">
+      <span className="relative h-11 w-11 shrink-0 sm:h-12 sm:w-12 lg:h-14 lg:w-14">
+        <Image
+          src={images.logo}
+          alt=""
+          fill
+          sizes="56px"
+          className="object-contain"
+          priority
+        />
       </span>
       {showText && (
-        <span className="pb-logo-wordmark inline-flex items-center leading-none">
-          <span className="pb-logo-wordmark__title">PIXALBOTICS</span>
-          <span className="pb-logo-wordmark__dot">.</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="site-logo__word text-lg font-semibold leading-tight tracking-tight sm:text-xl lg:text-2xl">
+            pixalbotics
+          </span>
+          <span className="site-logo__tag text-[10px] font-medium uppercase tracking-[0.14em] sm:text-xs">
+            Byfleet · Software &amp; AI
+          </span>
         </span>
       )}
     </Link>
