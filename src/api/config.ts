@@ -34,6 +34,21 @@ export const API_ENDPOINTS = {
   CONTACT: '/api/contact',
   CONTACT_BY_ID: (id: string) => `/api/contact/${id}`,
 
+  // Booking (self-hosted Calendly replacement)
+  BOOKING: '/api/booking',
+  BOOKING_BY_ID: (id: string) => `/api/booking/${id}`,
+  BOOKING_CANCEL: (id: string) => `/api/booking/${id}/cancel`,
+  BOOKING_SETTINGS: '/api/booking/settings',
+  BOOKING_SLOTS: '/api/booking/slots',
+  BOOKING_ADMIN_SETTINGS: '/api/booking/admin/settings',
+  BOOKING_MANAGE: (token: string) => `/api/booking/manage/${token}`,
+  BOOKING_MANAGE_CANCEL: (token: string) => `/api/booking/manage/${token}/cancel`,
+  BOOKING_MANAGE_RESCHEDULE: (token: string) =>
+    `/api/booking/manage/${token}/reschedule`,
+  BOOKING_GOOGLE_AUTH_URL: '/api/booking/admin/google/auth-url',
+  BOOKING_GOOGLE_CALENDARS: '/api/booking/admin/google/calendars',
+  BOOKING_GOOGLE_DISCONNECT: '/api/booking/admin/google/disconnect',
+
   // Analytics & security (self-hosted)
   ANALYTICS_DASHBOARD: '/api/analytics/dashboard',
   ANALYTICS_REPLAYS: '/api/analytics/replays',

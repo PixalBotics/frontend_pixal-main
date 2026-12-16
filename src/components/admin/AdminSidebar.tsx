@@ -10,6 +10,7 @@ const menuItems = [
   { href: '/admin/security', label: 'Security', icon: 'security' },
   { href: '/admin/users', label: 'Users', icon: 'users' },
   { href: '/admin/contact', label: 'Contact', icon: 'contact' },
+  { href: '/admin/bookings', label: 'Meetings', icon: 'meetings' },
   { href: '/admin/blogs', label: 'Blogs', icon: 'blogs' },
   { href: '/admin/projects', label: 'Projects', icon: 'projects' },
   { href: '/admin/team', label: 'Team', icon: 'team' },
@@ -58,6 +59,13 @@ function NavIcon({ name }: { name: (typeof menuItems)[number]['icon'] | 'logout'
         <svg {...common}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4V6z" />
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 7l8 6 8-6" />
+        </svg>
+      );
+    case 'meetings':
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v4M16 3v4M3 11h18" />
         </svg>
       );
     case 'blogs':
