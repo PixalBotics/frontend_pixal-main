@@ -13,10 +13,37 @@ export function getProjectDisplayImage(project: Project | undefined | null): str
   return first ? getAssetUrl(first) : '';
 }
 
+export type ProjectStatus = 'delivered' | 'in-progress' | 'planned';
+
+export interface ProjectMetric {
+  value: string;
+  label: string;
+}
+
+export interface ProjectProcessStep {
+  title: string;
+  body: string;
+}
+
 export interface Project {
   _id: string;
   name: string;
   description?: string;
+  summary?: string;
+  category?: string;
+  client?: string;
+  duration?: string;
+  teamSize?: string;
+  status?: ProjectStatus;
+  liveDemoUrl?: string;
+  websiteUrl?: string;
+  techStack?: string[];
+  features?: string[];
+  problems?: string[];
+  solution?: string;
+  processSteps?: ProjectProcessStep[];
+  metrics?: ProjectMetric[];
+  featured?: boolean;
   /** Primary cover from API (e.g. Cloudinary full URL) */
   coverImageUrl?: string;
   /** Legacy / alternate cover fields */
@@ -32,17 +59,27 @@ export interface Project {
 export interface CreateProjectData {
   name: string;
   description?: string;
+  summary?: string;
+  category?: string;
+  client?: string;
+  duration?: string;
+  teamSize?: string;
+  status?: ProjectStatus;
+  liveDemoUrl?: string;
+  websiteUrl?: string;
+  techStack?: string[];
+  features?: string[];
+  problems?: string[];
+  solution?: string;
+  processSteps?: ProjectProcessStep[];
+  metrics?: ProjectMetric[];
+  featured?: boolean;
   coverImage?: File;
   /** New gallery files (max 10 total per API) */
   images?: File[];
 }
 
-export interface UpdateProjectData {
-  name: string;
-  description?: string;
-  coverImage?: File;
-  /** New gallery files to add */
-  images?: File[];
+export interface UpdateProjectData extends CreateProjectData {
   /**
    * Paths/URLs of existing gallery images that should stay after update.
    * Send [] to clear all existing gallery images (backend-dependent).
@@ -57,6 +94,8 @@ export interface ProjectListParams {
   limit?: number;
   search?: string;
   sortBy?: string;
+  category?: string;
+  featured?: boolean;
 }
 
 function appendGalleryFiles(formData: FormData, files: File[] | undefined) {
@@ -66,7 +105,29 @@ function appendGalleryFiles(formData: FormData, files: File[] | undefined) {
   }
 }
 
-// Projects API — multipart: name, description, coverImage, images[] (per OpenAPI)
+function appendProjectFields(formData: FormData, data: CreateProjectData) {
+  formData.append('name', data.name);
+  if (data.description != null) formData.append('description', data.description);
+  if (data.summary != null) formData.append('summary', data.summary);
+  if (data.category) formData.append('category', data.category);
+  if (data.client != null) formData.append('client', data.client);
+  if (data.duration != null) formData.append('duration', data.duration);
+  if (data.teamSize != null) formData.append('teamSize', data.teamSize);
+  if (data.status) formData.append('status', data.status);
+  if (data.liveDemoUrl != null) formData.append('liveDemoUrl', data.liveDemoUrl);
+  if (data.websiteUrl != null) formData.append('websiteUrl', data.websiteUrl);
+  if (data.solution != null) formData.append('solution', data.solution);
+  if (data.featured != null) formData.append('featured', data.featured ? 'true' : 'false');
+  if (data.techStack) formData.append('techStack', JSON.stringify(data.techStack));
+  if (data.features) formData.append('features', JSON.stringify(data.features));
+  if (data.problems) formData.append('problems', JSON.stringify(data.problems));
+  if (data.metrics) formData.append('metrics', JSON.stringify(data.metrics));
+  if (data.processSteps) formData.append('processSteps', JSON.stringify(data.processSteps));
+  if (data.coverImage) formData.append('coverImage', data.coverImage);
+  appendGalleryFiles(formData, data.images);
+}
+
+// Projects API — multipart portfolio fields + coverImage + images[]
 export const projectsApi = {
   getAll: async (params?: ProjectListParams) => {
     const queryParams = new URLSearchParams();
@@ -74,6 +135,8 @@ export const projectsApi = {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.search) queryParams.append('search', params.search);
     if (params?.sortBy) queryParams.append('sortBy', params.sortBy);
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.featured) queryParams.append('featured', 'true');
 
     const queryString = queryParams.toString();
     const endpoint = queryString ? `${API_ENDPOINTS.PROJECTS}?${queryString}` : API_ENDPOINTS.PROJECTS;
@@ -97,47 +160,21 @@ export const projectsApi = {
 
   create: async (data: CreateProjectData, token: string) => {
     const formData = new FormData();
-    formData.append('name', data.name);
-    if (data.description != null && data.description !== '') {
-      formData.append('description', data.description);
-    }
-    if (data.coverImage) {
-      formData.append('coverImage', data.coverImage);
-    }
-    appendGalleryFiles(formData, data.images);
-
-    const response = await api.post<{ project: Project }>(API_ENDPOINTS.PROJECTS, formData, token, true);
-    return response;
+    appendProjectFields(formData, data);
+    return api.post<{ project: Project }>(API_ENDPOINTS.PROJECTS, formData, token, true);
   },
 
-  /**
-   * PUT multipart: name, description, optional coverImage, optional images[] (new files).
-   * Extra fields for edits (implement on API if missing): removeCover=true, retainedGallery=JSON string[]
-   * of existing image paths to keep (so removed thumbnails are dropped server-side).
-   */
   update: async (id: string, data: UpdateProjectData, token: string) => {
     const formData = new FormData();
-    formData.append('name', data.name);
-    if (data.description != null) {
-      formData.append('description', data.description);
-    }
-    if (data.coverImage) {
-      formData.append('coverImage', data.coverImage);
-    }
-    if (data.removeCover) {
-      formData.append('removeCover', 'true');
-    }
-    appendGalleryFiles(formData, data.images);
+    appendProjectFields(formData, data);
+    if (data.removeCover) formData.append('removeCover', 'true');
     if (data.retainedGallery !== undefined) {
       formData.append('retainedGallery', JSON.stringify(data.retainedGallery));
     }
-
-    const response = await api.put<{ project: Project }>(API_ENDPOINTS.PROJECT_BY_ID(id), formData, token, true);
-    return response;
+    return api.put<{ project: Project }>(API_ENDPOINTS.PROJECT_BY_ID(id), formData, token, true);
   },
 
   delete: async (id: string, token: string) => {
-    const response = await api.delete(API_ENDPOINTS.PROJECT_BY_ID(id), token);
-    return response;
+    return api.delete(API_ENDPOINTS.PROJECT_BY_ID(id), token);
   },
 };

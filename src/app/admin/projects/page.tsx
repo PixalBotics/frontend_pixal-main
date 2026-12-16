@@ -4,23 +4,83 @@ import { useCallback, useEffect, useState } from 'react';
 import AdminPageLayout from '@/components/admin/AdminPageLayout';
 import { useAuth, useToast, useRefetchOnWindowFocus } from '@/hooks';
 import { ConfirmModal, RichTextEditor, ImageCropModal } from '@/components/ui';
-import { projectsApi, Project, getProjectDisplayImage } from '@/api';
+import {
+  projectsApi,
+  Project,
+  ProjectMetric,
+  ProjectProcessStep,
+  ProjectStatus,
+  getProjectDisplayImage,
+} from '@/api';
 import { getErrorMessage } from '@/api/client';
 import { getAssetUrl, getDisplayImageUrl } from '@/api/config';
+import { PROJECT_CATEGORIES, PROJECT_STATUSES } from '@/lib/projectMeta';
 
 const MAX_GALLERY = 10;
 
 function newId() {
-  return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `g-${Date.now()}-${Math.random()}`;
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `g-${Date.now()}-${Math.random()}`;
 }
 
 type GalleryEntry = {
   id: string;
   file?: File;
-  /** Raw path from API (for retainedGallery on update) */
   existingPath?: string;
   previewUrl: string;
 };
+
+type FormState = {
+  name: string;
+  summary: string;
+  description: string;
+  category: string;
+  client: string;
+  duration: string;
+  teamSize: string;
+  status: ProjectStatus;
+  liveDemoUrl: string;
+  websiteUrl: string;
+  techStackText: string;
+  featuresText: string;
+  problemsText: string;
+  solution: string;
+  featured: boolean;
+  metrics: ProjectMetric[];
+  processSteps: ProjectProcessStep[];
+};
+
+const emptyForm = (): FormState => ({
+  name: '',
+  summary: '',
+  description: '',
+  category: 'Software',
+  client: '',
+  duration: '',
+  teamSize: '',
+  status: 'delivered',
+  liveDemoUrl: '',
+  websiteUrl: '',
+  techStackText: '',
+  featuresText: '',
+  problemsText: '',
+  solution: '',
+  featured: false,
+  metrics: [{ value: '', label: '' }],
+  processSteps: [{ title: '', body: '' }],
+});
+
+function linesToList(text: string) {
+  return text
+    .split(/\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function listToLines(list: string[] | undefined) {
+  return (list ?? []).join('\n');
+}
 
 export default function ProjectsPage() {
   const { token } = useAuth();
@@ -32,15 +92,17 @@ export default function ProjectsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-  });
+  const [formData, setFormData] = useState<FormState>(emptyForm);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverRemoved, setCoverRemoved] = useState(false);
   const [galleryItems, setGalleryItems] = useState<GalleryEntry[]>([]);
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState<{ total: number; page: number; limit: number; totalPages: number } | null>(null);
+  const [pagination, setPagination] = useState<{
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  } | null>(null);
   const limit = 9;
 
   const revokeGalleryBlob = useCallback((items: GalleryEntry[]) => {
@@ -55,7 +117,7 @@ export default function ProjectsPage() {
     setShowModal(false);
     revokeGalleryBlob(galleryItems);
     setGalleryItems([]);
-    setFormData({ name: '', description: '' });
+    setFormData(emptyForm());
     setCoverFile(null);
     setCoverRemoved(false);
     setEditingProject(null);
@@ -82,20 +144,51 @@ export default function ProjectsPage() {
 
   useRefetchOnWindowFocus(fetchProjects);
 
+  const buildPayload = () => {
+    const metrics = formData.metrics
+      .map((m) => ({ value: m.value.trim(), label: m.label.trim() }))
+      .filter((m) => m.value && m.label);
+    const processSteps = formData.processSteps
+      .map((s) => ({ title: s.title.trim(), body: s.body.trim() }))
+      .filter((s) => s.title && s.body);
+
+    return {
+      name: formData.name.trim(),
+      description: formData.description,
+      summary: formData.summary.trim(),
+      category: formData.category,
+      client: formData.client.trim(),
+      duration: formData.duration.trim(),
+      teamSize: formData.teamSize.trim(),
+      status: formData.status,
+      liveDemoUrl: formData.liveDemoUrl.trim(),
+      websiteUrl: formData.websiteUrl.trim(),
+      techStack: linesToList(formData.techStackText),
+      features: linesToList(formData.featuresText),
+      problems: linesToList(formData.problemsText),
+      solution: formData.solution.trim(),
+      featured: formData.featured,
+      metrics,
+      processSteps,
+    };
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
     setSubmitLoading(true);
     try {
       const newGalleryFiles = galleryItems.filter((g) => g.file).map((g) => g.file!);
-      const retainedPaths = galleryItems.filter((g) => g.existingPath).map((g) => g.existingPath!);
+      const retainedPaths = galleryItems
+        .filter((g) => g.existingPath)
+        .map((g) => g.existingPath!);
+      const fields = buildPayload();
 
       if (editingProject) {
         const res = await projectsApi.update(
           editingProject._id,
           {
-            name: formData.name.trim(),
-            description: formData.description,
+            ...fields,
             coverImage: coverFile ?? undefined,
             removeCover: coverRemoved && !coverFile,
             images: newGalleryFiles.length ? newGalleryFiles : undefined,
@@ -107,7 +200,7 @@ export default function ProjectsPage() {
       } else {
         const res = await projectsApi.create(
           {
-            name: formData.name.trim(),
+            ...fields,
             description: formData.description || undefined,
             coverImage: coverFile ?? undefined,
             images: newGalleryFiles.length ? newGalleryFiles : undefined,
@@ -129,18 +222,45 @@ export default function ProjectsPage() {
     setEditingProject(project);
     setFormData({
       name: project.name,
+      summary: project.summary || '',
       description: project.description || '',
+      category: project.category || 'Software',
+      client: project.client || '',
+      duration: project.duration || '',
+      teamSize: project.teamSize || '',
+      status: project.status || 'delivered',
+      liveDemoUrl: project.liveDemoUrl || '',
+      websiteUrl: project.websiteUrl || '',
+      techStackText: listToLines(project.techStack),
+      featuresText: listToLines(project.features),
+      problemsText: listToLines(project.problems),
+      solution: project.solution || '',
+      featured: !!project.featured,
+      metrics: project.metrics?.length
+        ? project.metrics.map((m) => ({ ...m }))
+        : [{ value: '', label: '' }],
+      processSteps: project.processSteps?.length
+        ? project.processSteps.map((s) => ({ ...s }))
+        : [{ title: '', body: '' }],
     });
     setCoverFile(null);
     setCoverRemoved(false);
     revokeGalleryBlob(galleryItems);
     const imgs = project.images ?? [];
     setGalleryItems(
-      imgs.map((path, i) => ({
-        id: `ex-${i}-${path}`,
-        existingPath: path,
-        previewUrl: getAssetUrl(path),
-      }))
+      imgs.map((path, i) => {
+        const raw =
+          typeof path === 'string'
+            ? path
+            : path && typeof path === 'object' && 'url' in path
+              ? String((path as { url?: string }).url || '')
+              : '';
+        return {
+          id: `ex-${i}-${raw || i}`,
+          existingPath: raw || undefined,
+          previewUrl: getAssetUrl(path),
+        };
+      })
     );
     setShowModal(true);
   };
@@ -167,7 +287,7 @@ export default function ProjectsPage() {
   const openNewModal = useCallback(() => {
     revokeGalleryBlob(galleryItems);
     setGalleryItems([]);
-    setFormData({ name: '', description: '' });
+    setFormData(emptyForm());
     setCoverFile(null);
     setCoverRemoved(false);
     setEditingProject(null);
@@ -218,7 +338,8 @@ export default function ProjectsPage() {
     return () => {};
   }, [coverFile]);
 
-  const existingCoverUrl = editingProject && !coverRemoved ? getDisplayImageUrl(editingProject) : '';
+  const existingCoverUrl =
+    editingProject && !coverRemoved ? getDisplayImageUrl(editingProject) : '';
   const displayCoverUrl = coverPreviewUrl || existingCoverUrl || null;
 
   const addGalleryFiles = (files: FileList | null) => {
@@ -261,13 +382,26 @@ export default function ProjectsPage() {
     gap: 'var(--space-md)',
   } as const;
 
+  const sectionTitle = (label: string, hint?: string) => (
+    <div style={{ margin: 'var(--space-lg) 0 var(--space-sm)' }}>
+      <h3 className="admin-section-title" style={{ marginBottom: 'var(--space-2xs)' }}>
+        {label}
+      </h3>
+      {hint ? (
+        <p className="admin-lede" style={{ margin: 0 }}>
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+
   return (
     <AdminPageLayout>
       <div className="admin-page-head">
         <div>
           <h1 className="admin-title">Portfolio projects</h1>
           <p className="admin-lede">
-            Create and manage projects: cover image plus up to {MAX_GALLERY} gallery images
+            Case studies with category, tech stack, features, results, links, and gallery.
           </p>
         </div>
         <button type="button" onClick={openNewModal} className="admin-btn admin-btn--primary">
@@ -281,97 +415,125 @@ export default function ProjectsPage() {
         </div>
       ) : (
         <>
-        <div style={cardGridStyle}>
-          {projects.map((project) => {
-            const imgUrl = getProjectDisplayImage(project);
-            const galleryCount = project.images?.length ?? 0;
-            return (
-              <div key={project._id} className="admin-panel">
-                {imgUrl ? (
-                  <img src={imgUrl} alt={project.name} style={{ height: '12rem', width: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <div className="admin-empty" style={{ minHeight: '12rem', padding: 'var(--space-md)' }}>
-                    No cover
-                  </div>
-                )}
-                <div className="admin-panel__pad">
-                  <h3 className="admin-section-title" style={{ marginBottom: 'var(--space-2xs)' }}>
-                    {project.name}
-                  </h3>
-                  {galleryCount > 0 && (
-                    <span className="admin-badge admin-badge--accent">
-                      {galleryCount} gallery image{galleryCount !== 1 ? 's' : ''}
-                    </span>
+          <div style={cardGridStyle}>
+            {projects.map((project) => {
+              const imgUrl = getProjectDisplayImage(project);
+              const galleryCount = project.images?.length ?? 0;
+              return (
+                <div key={project._id} className="admin-panel">
+                  {imgUrl ? (
+                    <img
+                      src={imgUrl}
+                      alt={project.name}
+                      style={{ height: '12rem', width: '100%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <div
+                      className="admin-empty"
+                      style={{ minHeight: '12rem', padding: 'var(--space-md)' }}
+                    >
+                      No cover
+                    </div>
                   )}
-                  <p
-                    className="admin-lede"
-                    style={{
-                      marginTop: 'var(--space-sm)',
-                      marginBottom: 'var(--space-md)',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {project.description
-                      ? (() => {
-                          const p = project.description.replace(/<[^>]*>/g, '').trim();
-                          return p ? `${p.slice(0, 150)}${p.length > 150 ? '…' : ''}` : 'n/a';
-                        })()
-                      : 'n/a'}
-                  </p>
-                  <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(project)}
-                      className="admin-btn admin-btn--primary"
-                      style={{ flex: 1 }}
+                  <div className="admin-panel__pad">
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 'var(--space-2xs)',
+                        marginBottom: 'var(--space-2xs)',
+                      }}
                     >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteClick(project)}
-                      disabled={deletingId === project._id}
-                      className="admin-btn admin-btn--danger"
-                      style={{ flex: 1 }}
+                      {project.featured && (
+                        <span className="admin-badge admin-badge--accent">Featured</span>
+                      )}
+                      {project.category && (
+                        <span className="admin-badge">{project.category}</span>
+                      )}
+                      {galleryCount > 0 && (
+                        <span className="admin-badge">
+                          {galleryCount} gallery
+                        </span>
+                      )}
+                    </div>
+                    <h3
+                      className="admin-section-title"
+                      style={{ marginBottom: 'var(--space-2xs)' }}
                     >
-                      {deletingId === project._id ? 'Deleting…' : 'Delete'}
-                    </button>
+                      {project.name}
+                    </h3>
+                    <p
+                      className="admin-lede"
+                      style={{
+                        marginTop: 'var(--space-sm)',
+                        marginBottom: 'var(--space-md)',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {project.summary?.trim() ||
+                        (project.description
+                          ? (() => {
+                              const p = project.description.replace(/<[^>]*>/g, '').trim();
+                              return p
+                                ? `${p.slice(0, 150)}${p.length > 150 ? '…' : ''}`
+                                : 'n/a';
+                            })()
+                          : 'n/a')}
+                    </p>
+                    <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(project)}
+                        className="admin-btn admin-btn--primary"
+                        style={{ flex: 1 }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClick(project)}
+                        disabled={deletingId === project._id}
+                        className="admin-btn admin-btn--danger"
+                        style={{ flex: 1 }}
+                      >
+                        {deletingId === project._id ? 'Deleting…' : 'Delete'}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        {pagination && pagination.totalPages > 1 && (
-          <div className="admin-panel" style={{ marginTop: 'var(--space-md)' }}>
-            <div className="admin-pagination" style={{ borderTop: 0 }}>
-            <span>
-              Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-            </span>
-            <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="admin-btn admin-btn--ghost"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page >= pagination.totalPages}
-                className="admin-btn admin-btn--ghost"
-              >
-                Next
-              </button>
-            </div>
-            </div>
+              );
+            })}
           </div>
-        )}
+          {pagination && pagination.totalPages > 1 && (
+            <div className="admin-panel" style={{ marginTop: 'var(--space-md)' }}>
+              <div className="admin-pagination" style={{ borderTop: 0 }}>
+                <span>
+                  Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+                </span>
+                <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page <= 1}
+                    className="admin-btn admin-btn--ghost"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={page >= pagination.totalPages}
+                    className="admin-btn admin-btn--ghost"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -381,35 +543,382 @@ export default function ProjectsPage() {
             className="admin-modal"
             role="dialog"
             aria-modal="true"
-            style={{ maxWidth: '48rem', maxHeight: '92vh', overflowY: 'auto' }}
+            style={{ maxWidth: '52rem', maxHeight: '92vh', overflowY: 'auto' }}
           >
-            <h2 className="admin-section-title">{editingProject ? 'Edit project' : 'New project'}</h2>
+            <h2 className="admin-section-title">
+              {editingProject ? 'Edit project' : 'New project'}
+            </h2>
             <form onSubmit={handleSubmit}>
+              {sectionTitle('Basics', 'Name, category, and short summary shown on cards.')}
               <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
-                <label className="admin-label">Name *</label>
+                <label className="admin-label">Project name *</label>
                 <input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   className="admin-input"
+                  placeholder="e.g. ConvergeIT"
+                />
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 'var(--space-md)',
+                  marginBottom: 'var(--space-md)',
+                }}
+              >
+                <div className="admin-field">
+                  <label className="admin-label">Category</label>
+                  <select
+                    className="admin-input"
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, category: e.target.value }))
+                    }
+                  >
+                    {PROJECT_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="admin-field">
+                  <label className="admin-label">Status</label>
+                  <select
+                    className="admin-input"
+                    value={formData.status}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        status: e.target.value as ProjectStatus,
+                      }))
+                    }
+                  >
+                    {PROJECT_STATUSES.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Short summary</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  One or two lines for the project card and hero (plain text).
+                </p>
+                <textarea
+                  className="admin-input"
+                  rows={2}
+                  value={formData.summary}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, summary: e.target.value }))
+                  }
+                  placeholder="AI-powered support platform for multi-tenant teams…"
                 />
               </div>
               <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
-                <label className="admin-label">Description</label>
+                <label className="admin-label">Full overview</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  Long-form case study copy for the Overview tab.
+                </p>
                 <RichTextEditor
                   value={formData.description}
-                  onChange={(description) => setFormData((prev) => ({ ...prev, description }))}
-                  placeholder="Project description…"
-                  minHeight="200px"
+                  onChange={(description) =>
+                    setFormData((prev) => ({ ...prev, description }))
+                  }
+                  placeholder="Project overview…"
+                  minHeight="180px"
                   enableImageWithCrop
                 />
               </div>
+              <label
+                className="admin-field"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-sm)',
+                  marginBottom: 'var(--space-md)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={formData.featured}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, featured: e.target.checked }))
+                  }
+                />
+                <span className="admin-label" style={{ margin: 0 }}>
+                  Featured on Projects page
+                </span>
+              </label>
 
+              {sectionTitle(
+                'Case study meta',
+                'Shown in the detail hero (Client, Duration, Team, Status).'
+              )}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 'var(--space-md)',
+                  marginBottom: 'var(--space-md)',
+                }}
+              >
+                <div className="admin-field">
+                  <label className="admin-label">Client</label>
+                  <input
+                    type="text"
+                    className="admin-input"
+                    value={formData.client}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, client: e.target.value }))
+                    }
+                    placeholder="Confidential or client name"
+                  />
+                </div>
+                <div className="admin-field">
+                  <label className="admin-label">Duration</label>
+                  <input
+                    type="text"
+                    className="admin-input"
+                    value={formData.duration}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, duration: e.target.value }))
+                    }
+                    placeholder="e.g. 4 months"
+                  />
+                </div>
+                <div className="admin-field">
+                  <label className="admin-label">Team size</label>
+                  <input
+                    type="text"
+                    className="admin-input"
+                    value={formData.teamSize}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, teamSize: e.target.value }))
+                    }
+                    placeholder="e.g. 6 people"
+                  />
+                </div>
+              </div>
+
+              {sectionTitle('Links', 'Live demo and public website (full URLs).')}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 'var(--space-md)',
+                  marginBottom: 'var(--space-md)',
+                }}
+              >
+                <div className="admin-field">
+                  <label className="admin-label">Live demo URL</label>
+                  <input
+                    type="url"
+                    className="admin-input"
+                    value={formData.liveDemoUrl}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, liveDemoUrl: e.target.value }))
+                    }
+                    placeholder="https://…"
+                  />
+                </div>
+                <div className="admin-field">
+                  <label className="admin-label">Website URL</label>
+                  <input
+                    type="url"
+                    className="admin-input"
+                    value={formData.websiteUrl}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, websiteUrl: e.target.value }))
+                    }
+                    placeholder="https://…"
+                  />
+                </div>
+              </div>
+
+              {sectionTitle(
+                'Tech & story',
+                'One item per line for lists. Used on cards and detail tabs.'
+              )}
               <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
-                <label className="admin-label">Cover image (thumbnail)</label>
+                <label className="admin-label">Tech stack</label>
                 <p className="admin-lede" style={{ marginTop: 0 }}>
-                  Sent as <code>coverImage</code>. Optional.
+                  One technology per line (React, Nest.js, PostgreSQL…).
+                </p>
+                <textarea
+                  className="admin-input"
+                  rows={3}
+                  value={formData.techStackText}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, techStackText: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Key features</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  One feature per line (shown with checkmarks).
+                </p>
+                <textarea
+                  className="admin-input"
+                  rows={4}
+                  value={formData.featuresText}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, featuresText: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Problems / challenges</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  One pain point per line for The Problem / Challenges tabs.
+                </p>
+                <textarea
+                  className="admin-input"
+                  rows={3}
+                  value={formData.problemsText}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, problemsText: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Our solution</label>
+                <textarea
+                  className="admin-input"
+                  rows={3}
+                  value={formData.solution}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, solution: e.target.value }))
+                  }
+                  placeholder="How you solved it…"
+                />
+              </div>
+
+              {sectionTitle('Results metrics', 'Value + label pairs (e.g. 98% · Response accuracy).')}
+              <div style={{ display: 'grid', gap: 'var(--space-sm)', marginBottom: 'var(--space-md)' }}>
+                {formData.metrics.map((m, i) => (
+                  <div
+                    key={`metric-${i}`}
+                    style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: 'var(--space-sm)' }}
+                  >
+                    <input
+                      className="admin-input"
+                      placeholder="98%"
+                      value={m.value}
+                      onChange={(e) => {
+                        const metrics = [...formData.metrics];
+                        metrics[i] = { ...metrics[i], value: e.target.value };
+                        setFormData((prev) => ({ ...prev, metrics }));
+                      }}
+                    />
+                    <input
+                      className="admin-input"
+                      placeholder="Response accuracy"
+                      value={m.label}
+                      onChange={(e) => {
+                        const metrics = [...formData.metrics];
+                        metrics[i] = { ...metrics[i], label: e.target.value };
+                        setFormData((prev) => ({ ...prev, metrics }));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          metrics: prev.metrics.filter((_, j) => j !== i),
+                        }))
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      metrics: [...prev.metrics, { value: '', label: '' }],
+                    }))
+                  }
+                >
+                  Add metric
+                </button>
+              </div>
+
+              {sectionTitle('Process steps', 'Optional delivery steps (title + body).')}
+              <div style={{ display: 'grid', gap: 'var(--space-sm)', marginBottom: 'var(--space-md)' }}>
+                {formData.processSteps.map((s, i) => (
+                  <div
+                    key={`step-${i}`}
+                    className="admin-panel"
+                    style={{ padding: 'var(--space-sm)' }}
+                  >
+                    <input
+                      className="admin-input"
+                      style={{ marginBottom: 'var(--space-2xs)' }}
+                      placeholder="Step title (e.g. Discover)"
+                      value={s.title}
+                      onChange={(e) => {
+                        const processSteps = [...formData.processSteps];
+                        processSteps[i] = { ...processSteps[i], title: e.target.value };
+                        setFormData((prev) => ({ ...prev, processSteps }));
+                      }}
+                    />
+                    <textarea
+                      className="admin-input"
+                      rows={2}
+                      placeholder="What happens in this step…"
+                      value={s.body}
+                      onChange={(e) => {
+                        const processSteps = [...formData.processSteps];
+                        processSteps[i] = { ...processSteps[i], body: e.target.value };
+                        setFormData((prev) => ({ ...prev, processSteps }));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      style={{ marginTop: 'var(--space-2xs)' }}
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          processSteps: prev.processSteps.filter((_, j) => j !== i),
+                        }))
+                      }
+                    >
+                      Remove step
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      processSteps: [...prev.processSteps, { title: '', body: '' }],
+                    }))
+                  }
+                >
+                  Add process step
+                </button>
+              </div>
+
+              {sectionTitle('Media', 'Cover thumbnail and gallery screenshots.')}
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label">Cover image</label>
+                <p className="admin-lede" style={{ marginTop: 0 }}>
+                  Main thumbnail for cards and the case study hero.
                 </p>
                 <input type="file" accept="image/*" onChange={onCoverSelect} className="admin-input" />
                 {displayCoverUrl && (
@@ -424,7 +933,11 @@ export default function ProjectsPage() {
                         padding: 'var(--space-sm)',
                       }}
                     >
-                      <img src={displayCoverUrl} alt="" style={{ maxHeight: '15rem', width: '100%', objectFit: 'contain' }} />
+                      <img
+                        src={displayCoverUrl}
+                        alt=""
+                        style={{ maxHeight: '15rem', width: '100%', objectFit: 'contain' }}
+                      />
                     </div>
                     <div
                       className="admin-panel__pad"
@@ -440,11 +953,16 @@ export default function ProjectsPage() {
                         {coverFile?.name ?? (existingCoverUrl ? 'Current cover' : '')}
                       </p>
                       {coverFile && (
-                        <button type="button" onClick={openCoverCropModal} className="admin-btn admin-btn--ghost">
+                        <button
+                          type="button"
+                          onClick={openCoverCropModal}
+                          className="admin-btn admin-btn--ghost"
+                        >
                           Crop
                         </button>
                       )}
-                      {(coverFile || (editingProject && existingCoverUrl && !coverRemoved)) && (
+                      {(coverFile ||
+                        (editingProject && existingCoverUrl && !coverRemoved)) && (
                         <button
                           type="button"
                           onClick={() => {
@@ -464,11 +982,7 @@ export default function ProjectsPage() {
               <div className="admin-field">
                 <label className="admin-label">Gallery images</label>
                 <p className="admin-lede" style={{ marginTop: 0 }}>
-                  Up to {MAX_GALLERY} files, sent as repeated <code>images</code> fields. Remove any row before save to
-                  drop it.
-                  {editingProject
-                    ? ' On save we send which existing paths to keep (retainedGallery) plus any new files.'
-                    : ''}
+                  Up to {MAX_GALLERY} screenshots for the detail gallery.
                 </p>
                 <input
                   type="file"
@@ -494,20 +1008,26 @@ export default function ProjectsPage() {
                   >
                     {galleryItems.map((g) => (
                       <li key={g.id} className="admin-panel" style={{ position: 'relative' }}>
-                        <img src={g.previewUrl} alt="" style={{ aspectRatio: '1', width: '100%', objectFit: 'cover' }} />
+                        <img
+                          src={g.previewUrl}
+                          alt=""
+                          style={{ aspectRatio: '1', width: '100%', objectFit: 'cover' }}
+                        />
                         <button
                           type="button"
                           onClick={() => removeGalleryEntry(g.id)}
                           className="admin-btn admin-btn--danger"
-                          style={{ position: 'absolute', top: 4, right: 4, minHeight: 28, padding: '0 6px', fontSize: 'var(--text-xs)' }}
+                          style={{
+                            position: 'absolute',
+                            top: 4,
+                            right: 4,
+                            minHeight: 28,
+                            padding: '0 6px',
+                            fontSize: 'var(--text-xs)',
+                          }}
                         >
                           Remove
                         </button>
-                        {g.file && (
-                          <p className="admin-lede" style={{ margin: 0, padding: '2px 4px', fontSize: '10px' }}>
-                            {g.file.name}
-                          </p>
-                        )}
                       </li>
                     ))}
                   </ul>
@@ -515,7 +1035,11 @@ export default function ProjectsPage() {
               </div>
 
               <div className="admin-modal__actions">
-                <button type="submit" disabled={submitLoading} className="admin-btn admin-btn--primary">
+                <button
+                  type="submit"
+                  disabled={submitLoading}
+                  className="admin-btn admin-btn--primary"
+                >
                   {submitLoading
                     ? editingProject
                       ? 'Updating…'
@@ -545,7 +1069,9 @@ export default function ProjectsPage() {
       <ConfirmModal
         open={!!deleteTarget}
         title="Delete project"
-        message={deleteTarget ? `Delete “${deleteTarget.name}”? This cannot be undone.` : ''}
+        message={
+          deleteTarget ? `Delete “${deleteTarget.name}”? This cannot be undone.` : ''
+        }
         confirmLabel="Delete"
         cancelLabel="Cancel"
         variant="danger"
