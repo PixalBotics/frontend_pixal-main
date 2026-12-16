@@ -22,7 +22,29 @@ type ProjectDetailGalleryProps = {
   urls: string[];
 };
 
-const INITIAL = 4;
+const INITIAL = 6;
+
+type Spread =
+  | { kind: 'full'; item: { src: string; i: number } }
+  | { kind: 'pair'; items: [{ src: string; i: number }, { src: string; i: number }] };
+
+function buildSpreads(list: { src: string; i: number }[]): Spread[] {
+  const spreads: Spread[] = [];
+  let idx = 0;
+  let fullNext = true;
+  while (idx < list.length) {
+    const remaining = list.length - idx;
+    if (fullNext || remaining === 1) {
+      spreads.push({ kind: 'full', item: list[idx] });
+      idx += 1;
+    } else {
+      spreads.push({ kind: 'pair', items: [list[idx], list[idx + 1]] });
+      idx += 2;
+    }
+    fullNext = !fullNext;
+  }
+  return spreads;
+}
 
 function ExpandIcon({ className }: { className?: string }) {
   return (
@@ -62,15 +84,6 @@ function PanHintIcon({ className }: { className?: string }) {
   return (
     <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M12 2v4M12 18v4M2 12h4M18 12h4M5.64 5.64l2.83 2.83M15.54 15.54l2.83 2.83M18.36 5.64l-2.83 2.83M8.46 15.54l-2.83 2.83" />
-    </svg>
-  );
-}
-
-function MagnifierHintIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="11" cy="11" r="8" />
-      <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
     </svg>
   );
 }
@@ -421,103 +434,128 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
   if (!urls.length) return null;
 
   const currentSrc = lightbox !== null ? urls[lightbox] : '';
+  const spreads = buildSpreads(items);
 
   return (
     <>
-      <motion.aside
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease }}
-        className="min-w-0 w-full lg:sticky lg:top-28"
-        aria-label="Project visuals"
-      >
-        <div className="relative min-w-0 overflow-hidden rounded-sm border border-pb-border bg-pb-secondary p-4 sm:p-5 md:p-6">
-          <div className="relative mb-5 flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-pb-border bg-pb-surface text-pb-accent">
-                <MagnifierHintIcon className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.28em] text-pb-accent">Gallery</p>
-                <h3 className="mt-1 font-display text-lg font-semibold tracking-tight text-pb-text sm:text-xl">Project shots</h3>
-                <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-pb-muted">
-                  Viewer · grid icon opens thumbnails · zoom dock stays compact
-                </p>
-              </div>
-            </div>
-            <span className="rounded-full border border-pb-border bg-pb-surface px-3 py-1.5 text-xs font-medium tabular-nums text-pb-muted">
-              {urls.length} image{urls.length !== 1 ? 's' : ''}
-            </span>
-          </div>
+      <div className="project-magazine__plates min-w-0 w-full" aria-label="Project visuals">
+        <div className="mx-auto flex max-w-[1800px] items-baseline justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          <p className="text-sm text-pb-muted">
+            {urls.length} plate{urls.length !== 1 ? 's' : ''}. Open any image to zoom.
+          </p>
+        </div>
 
-        <ul className="relative grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:gap-3">
-          <AnimatePresence initial={false}>
-            {items.map(({ src, i }) => (
-              <motion.li
-                key={`${src}-${i}`}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35, ease }}
-              >
-                <button
-                  type="button"
-                  onClick={() => openLightbox(i)}
-                  className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-sm border border-pb-border bg-pb-bg text-left transition-all duration-200 hover:border-pb-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg"
+        <div className="mt-6 space-y-3 sm:mt-8 sm:space-y-4 md:space-y-5">
+          {spreads.map((spread, spreadIndex) => {
+            if (spread.kind === 'full') {
+              const { src, i } = spread.item;
+              return (
+                <motion.figure
+                  key={`full-${src}-${i}`}
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.65, ease, delay: Math.min(spreadIndex * 0.04, 0.16) }}
+                  className="project-magazine__plate mx-auto w-full max-w-[1800px] px-0 sm:px-4 lg:px-6"
                 >
-                  <Image
-                    src={src}
-                    alt={`${projectName} — ${i + 1}`}
-                    fill
-                    className="object-cover transition duration-300 group-hover:scale-105"
-                    sizes="(max-width: 419px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    priority={i < 2}
-                    unoptimized={src.startsWith('http')}
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition duration-200 group-hover:opacity-100" />
-                  <span className="absolute left-2 top-2 rounded-md bg-black/45 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-[2px]">
-                    {i + 1}
-                  </span>
-                  <span className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full border border-pb-border bg-pb-surface text-pb-accent transition duration-200 group-hover:scale-105 sm:opacity-90 sm:group-hover:opacity-100">
-                    <ExpandIcon />
-                  </span>
-                  <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/55 px-2 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-sm transition duration-200 group-hover:opacity-100">
-                    <ZoomInIcon className="h-3.5 w-3.5 shrink-0" />
-                    Zoom
-                  </span>
-                </button>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(i)}
+                    className="group relative block aspect-[16/10] w-full min-h-[220px] cursor-zoom-in overflow-hidden bg-pb-secondary text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg sm:min-h-[320px] md:aspect-[21/9] md:min-h-[380px]"
+                  >
+                    <Image
+                      src={src}
+                      alt={`${projectName}, plate ${i + 1}`}
+                      fill
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      sizes="100vw"
+                      priority={i < 2}
+                      unoptimized={src.startsWith('http')}
+                    />
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/55 via-black/15 to-transparent px-4 pb-3 pt-16 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:px-6 sm:pb-4">
+                      <span className="text-sm text-white/90">Plate {i + 1}</span>
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-white/20 bg-black/40 text-white backdrop-blur-sm">
+                        <ExpandIcon />
+                      </span>
+                    </span>
+                  </button>
+                  <figcaption className="mt-2 px-4 text-sm text-pb-muted sm:px-0">
+                    Plate {i + 1}
+                  </figcaption>
+                </motion.figure>
+              );
+            }
+
+            const [left, right] = spread.items;
+            return (
+              <motion.div
+                key={`pair-${left.i}-${right.i}`}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, ease, delay: Math.min(spreadIndex * 0.04, 0.16) }}
+                className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-3 px-0 min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[720px]:gap-4 sm:px-4 lg:px-6"
+              >
+                {[left, right].map(({ src, i }) => (
+                  <figure key={`pair-item-${src}-${i}`} className="project-magazine__plate min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openLightbox(i)}
+                      className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden bg-pb-secondary text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg sm:aspect-[5/6]"
+                    >
+                      <Image
+                        src={src}
+                        alt={`${projectName}, plate ${i + 1}`}
+                        fill
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                        sizes="(max-width: 719px) 100vw, 50vw"
+                        priority={i < 2}
+                        unoptimized={src.startsWith('http')}
+                      />
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/55 via-black/15 to-transparent px-3 pb-3 pt-14 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:px-4">
+                        <span className="text-sm text-white/90">Plate {i + 1}</span>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-black/40 text-white backdrop-blur-sm">
+                          <ExpandIcon />
+                        </span>
+                      </span>
+                    </button>
+                    <figcaption className="mt-2 px-4 text-sm text-pb-muted sm:px-0">
+                      Plate {i + 1}
+                    </figcaption>
+                  </figure>
+                ))}
+              </motion.div>
+            );
+          })}
+        </div>
 
         {!showAll && restCount > 0 && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.35, ease }}
-            onClick={() => setShowAll(true)}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-pb-border bg-pb-surface py-3.5 text-sm font-medium text-pb-muted transition hover:border-pb-accent/40 hover:text-pb-text"
-          >
-            <span className="text-lg leading-none">+</span>
-            More
-            <span className="rounded-full border border-pb-border bg-pb-bg px-2 py-0.5 text-xs font-medium text-pb-muted">{restCount}</span>
-          </motion.button>
+          <div className="mx-auto mt-8 max-w-[1800px] px-4 sm:px-6 lg:px-10">
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12, duration: 0.35, ease }}
+              onClick={() => setShowAll(true)}
+              className="flex w-full items-center justify-center gap-2 border border-pb-border bg-pb-surface py-4 text-sm font-medium text-pb-muted transition-[border-color,color] duration-200 hover:border-pb-accent/40 hover:text-pb-text focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg"
+            >
+              Show {restCount} more plate{restCount !== 1 ? 's' : ''}
+            </motion.button>
+          </div>
         )}
 
         {showAll && urls.length > INITIAL && (
-          <button
-            type="button"
-            onClick={() => setShowAll(false)}
-            className="mt-3 w-full py-2 text-center text-xs font-medium text-pb-muted underline-offset-2 hover:text-pb-accent hover:underline"
-          >
-            Show less
-          </button>
+          <div className="mx-auto mt-4 max-w-[1800px] px-4 sm:px-6 lg:px-10">
+            <button
+              type="button"
+              onClick={() => setShowAll(false)}
+              className="w-full py-2 text-center text-sm font-medium text-pb-muted underline-offset-2 transition-colors hover:text-pb-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent focus-visible:ring-offset-2 focus-visible:ring-offset-pb-bg"
+            >
+              Show fewer plates
+            </button>
+          </div>
         )}
-        </div>
-      </motion.aside>
+      </div>
 
       {lightbox !== null && currentSrc && (
         <div
@@ -530,7 +568,9 @@ export default function ProjectDetailGallery({ projectName, urls }: ProjectDetai
           <header className="relative z-50 flex h-10 shrink-0 items-center border-b border-white/[0.08] bg-[#1c1c1c]/90 px-1 pt-[env(safe-area-inset-top)] backdrop-blur-sm sm:h-11 sm:px-2">
             <div className="w-10 shrink-0 sm:w-11" aria-hidden />
             <h2 className="min-w-0 flex-1 truncate px-2 text-center text-[13px] font-normal tracking-tight text-white/95 sm:text-sm">
-              {projectName} <span className="text-white/45">—</span> {lightbox + 1} of {urls.length}
+              {projectName}
+              <span className="text-white/45">, </span>
+              {lightbox + 1} of {urls.length}
             </h2>
             <button
               type="button"

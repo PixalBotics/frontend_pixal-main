@@ -588,3 +588,48 @@ textarea::placeholder {
   margin: 0.25rem 0.35rem;
   vertical-align: middle;
 }
+
+/* Hallmark · v2.0.0 · redesign: full · route /projects/[id] · genre editorial · brand Pixal tokens kept · shape Magazine Cover · signature full-bleed project plate */
+/* critique: photographic cover leads; story as editorial measure; gallery as alternating spreads; no invented proof */
+/* waive 11 (purple accent): locked Pixal --pb-accent brand signal, not a purple-to-indigo wash */
+.project-magazine__ink {
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--pb-bg) 92%, transparent) 0%,
+      color-mix(in srgb, var(--pb-bg) 55%, transparent) 38%,
+      color-mix(in srgb, var(--pb-bg) 18%, transparent) 62%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--pb-bg) 58%, transparent) 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--pb-bg) 22%, transparent) 100%
+    );
+}
+
+.project-magazine__paper {
+  background-image:
+    radial-gradient(
+      ellipse 80% 50% at 12% 0%,
+      color-mix(in srgb, var(--pb-accent-blue) 8%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 88% 100%,
+      color-mix(in srgb, var(--pb-accent) 6%, transparent),
+      transparent 65%
+    );
+}
+
+.project-magazine__plate img {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-magazine__cover [data-case-media],
+  .project-magazine__plate button img {
+    transform: none !important;
+  }
+}
