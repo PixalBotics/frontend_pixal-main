@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "redesign",
+    "depth": "full",
+    "scope": "app",
+    "shape": "app screen",
+    "theme": "cobalt",
+    "axes": "light/grotesk-sans/cool",
+    "hero": "n/a",
+    "nav": "graphite sidebar",
+    "footer": "n/a",
+    "imagery": "none",
+    "photos": [],
+    "entry": "admin panel CMS",
+    "fingerprint": "admin-panel-cms-dashboard-70ed",
+    "sections": ["shell", "login", "dashboard", "users", "blogs", "projects", "team", "testimonials", "contact", "visitors", "security"],
+    "signature": "content ledger tables",
+    "waived": ["30a"],
+    "prompt": "admin panel CMS dashboard redesign",
+    "date": "2026-12-16"
+  }
+]

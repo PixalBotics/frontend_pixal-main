@@ -1,0 +1,14 @@
+{
+  "scanned": "2026-12-16",
+  "target": "_fe_design_fix",
+  "scope": "app",
+  "findings": {
+    "fonts": "Yaldevi + Geist sans/mono (globals.css :root)",
+    "palette": "Tailwind gray/blue utility classes in admin; site tokens --background/--foreground",
+    "motion": "framer-motion 12; admin mostly transition-colors",
+    "spacing": "Tailwind default + p-4/6/8 admin shell",
+    "framework": "Next.js 16 app router, React 19"
+  },
+  "preserve": ["routes /admin/*", "useAuth/ProtectedRoute wiring", "API calls and handlers", "Yaldevi brand face on marketing"],
+  "introduce": ["admin token system", "app-screen density", "no-emoji icons", "Hallmark Floor for app scope"]
+}

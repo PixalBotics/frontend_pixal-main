@@ -163,68 +163,88 @@ export default function BlogsPage() {
   const existingImageUrl = editingBlog ? getDisplayImageUrl(editingBlog) : '';
   const displayImageUrl = imagePreviewUrl ?? (existingImageUrl || null);
 
+  const cardGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(16rem, 1fr))',
+    gap: 'var(--space-md)',
+  } as const;
+
   return (
     <AdminPageLayout>
-      <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Blogs Management</h1>
-            <p className="text-gray-600 mt-2">Manage blog posts</p>
-          </div>
-          <button
-            onClick={openNewModal}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            + Add Blog
-          </button>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-title">Blogs Management</h1>
+          <p className="admin-lede">Manage blog posts</p>
+        </div>
+        <button type="button" onClick={openNewModal} className="admin-btn admin-btn--primary">
+          Add Blog
+        </button>
       </div>
 
       {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
+        </div>
+      ) : (
+        <>
+          <div style={cardGridStyle}>
               {blogs.map((blog) => {
                 return (
-                <div key={blog._id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                <div key={blog._id} className="admin-panel">
                 {getDisplayImageUrl(blog) && (
-                  <img src={getDisplayImageUrl(blog)} alt={blog.name} className="w-full h-40 object-cover bg-gray-100" />
+                  <img
+                    src={getDisplayImageUrl(blog)}
+                    alt={blog.name}
+                    style={{ width: '100%', height: '10rem', objectFit: 'cover' }}
+                  />
                 )}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{blog.name}</h3>
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-3">{blog.content ? blog.content.replace(/<[^>]*>/g, '').slice(0, 120) + (blog.content.length > 120 ? '...' : '') : '—'}</p>
+                <div className="admin-panel__pad">
+                  <h3 className="admin-section-title" style={{ marginBottom: 'var(--space-2xs)' }}>
+                    {blog.name}
+                  </h3>
+                  <p
+                    className="admin-lede"
+                    style={{
+                      marginBottom: 'var(--space-md)',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {blog.content
+                      ? blog.content.replace(/<[^>]*>/g, '').slice(0, 120) +
+                        (blog.content.length > 120 ? '...' : '')
+                      : 'n/a'}
+                  </p>
                   {getPdfUrl(blog) && (
-                  <a
-                    href={getPdfUrl(blog)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 text-sm hover:underline"
-                  >
-                    View PDF
-                  </a>
-                )}
-                  <div className="mt-4 flex space-x-2">
-                  <button
-                    onClick={() => handleEdit(blog)}
-                    className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(blog)}
-                    disabled={deletingId === blog._id}
-                    className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1"
-                  >
-                    {deletingId === blog._id ? (
-                      <>
-                        <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Deleting...
-                      </>
-                    ) : (
-                      'Delete'
-                    )}
-                  </button>
+                    <a
+                      href={getPdfUrl(blog)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="admin-link"
+                    >
+                      View PDF
+                    </a>
+                  )}
+                  <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: 'var(--space-md)' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(blog)}
+                      className="admin-btn admin-btn--primary"
+                      style={{ flex: 1 }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClick(blog)}
+                      disabled={deletingId === blog._id}
+                      className="admin-btn admin-btn--danger"
+                      style={{ flex: 1 }}
+                    >
+                      {deletingId === blog._id ? 'Deleting…' : 'Delete'}
+                    </button>
                   </div>
                 </div>
                 </div>
@@ -232,16 +252,17 @@ export default function BlogsPage() {
               })}
             </div>
             {pagination && pagination.totalPages > 1 && (
-              <div className="mt-6 px-4 py-3 border border-gray-200 rounded-lg flex items-center justify-between text-sm text-gray-600 bg-white">
+              <div className="admin-panel" style={{ marginTop: 'var(--space-md)' }}>
+                <div className="admin-pagination" style={{ borderTop: 0 }}>
                 <span>
                   Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
                 </span>
-                <div className="flex gap-2">
+                <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
                   <button
                     type="button"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Previous
                   </button>
@@ -249,10 +270,11 @@ export default function BlogsPage() {
                     type="button"
                     onClick={() => setPage((p) => p + 1)}
                     disabled={page >= pagination.totalPages}
-                    className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Next
                   </button>
+                </div>
                 </div>
               </div>
             )}
@@ -260,22 +282,30 @@ export default function BlogsPage() {
         )}
 
         {showModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-bold mb-4">{editingBlog ? 'Edit Blog' : 'Add Blog'}</h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <div className="admin-modal-backdrop">
+            <div
+              className="admin-modal"
+              role="dialog"
+              aria-modal="true"
+              style={{ maxWidth: '42rem', maxHeight: '90vh', overflowY: 'auto' }}
+            >
+              <h2 className="admin-section-title">{editingBlog ? 'Edit Blog' : 'Add Blog'}</h2>
+              <form onSubmit={handleSubmit}>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label" htmlFor="blog-title">
+                    Title
+                  </label>
                   <input
+                    id="blog-title"
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+                    className="admin-input"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label">Content</label>
                   <RichTextEditor
                     value={formData.content}
                     onChange={(content) => setFormData((prev) => ({ ...prev, content }))}
@@ -284,28 +314,51 @@ export default function BlogsPage() {
                     enableImageWithCrop
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Cover image</label>
-                  <p className="text-xs text-gray-500 mb-1">Image shows in full after you choose a file. Use Crop only if you want to zoom or reframe before upload.</p>
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label">Cover image</label>
+                  <p className="admin-lede" style={{ marginTop: 0 }}>
+                    Image shows in full after you choose a file. Use Crop only if you want to zoom or reframe before
+                    upload.
+                  </p>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={onImageSelect}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+                    className="admin-input"
                   />
                   {displayImageUrl && (
-                    <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 w-full">
-                      <div className="flex items-center justify-center min-h-[10rem] max-h-64 p-2">
-                        <img src={displayImageUrl} alt="Preview" className="max-h-60 w-full object-contain" />
+                    <div className="admin-panel" style={{ marginTop: 'var(--space-sm)' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          minHeight: '10rem',
+                          maxHeight: '16rem',
+                          padding: 'var(--space-sm)',
+                        }}
+                      >
+                        <img
+                          src={displayImageUrl}
+                          alt="Preview"
+                          style={{ maxHeight: '15rem', width: '100%', objectFit: 'contain' }}
+                        />
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 px-2 py-2 border-t border-gray-200 bg-white">
-                        <p className="text-xs text-gray-500 flex-1 min-w-0 truncate">{formData.image?.name ?? 'Current image'}</p>
+                      <div
+                        className="admin-panel__pad"
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          gap: 'var(--space-sm)',
+                          borderTop: 'var(--rule-hair) solid var(--color-rule)',
+                        }}
+                      >
+                        <p className="admin-lede" style={{ flex: 1, margin: 0 }}>
+                          {formData.image?.name ?? 'Current image'}
+                        </p>
                         {formData.image && (
-                          <button
-                            type="button"
-                            onClick={openCoverCropModal}
-                            className="shrink-0 text-sm px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
-                          >
+                          <button type="button" onClick={openCoverCropModal} className="admin-btn admin-btn--ghost">
                             Crop
                           </button>
                         )}
@@ -313,38 +366,36 @@ export default function BlogsPage() {
                     </div>
                   )}
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">PDF File</label>
+                <div className="admin-field">
+                  <label className="admin-label">PDF File</label>
                   <input
                     type="file"
                     accept=".pdf"
                     onChange={(e) => setFormData({ ...formData, pdf: e.target.files?.[0] || null })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+                    className="admin-input"
                   />
                   {(formData.pdf?.name || getPdfUrl(editingBlog ?? null)) && (
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="admin-lede" style={{ marginTop: 'var(--space-sm)' }}>
                       {formData.pdf?.name ? (
-                        <span>Selected: <strong>{formData.pdf.name}</strong></span>
+                        <span>
+                          Selected: <strong>{formData.pdf.name}</strong>
+                        </span>
                       ) : editingBlog ? (
-                        <a href={getPdfUrl(editingBlog)} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Current PDF</a>
+                        <a
+                          href={getPdfUrl(editingBlog)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="admin-link"
+                        >
+                          Current PDF
+                        </a>
                       ) : null}
                     </p>
                   )}
                 </div>
-                <div className="flex space-x-2 pt-4">
-                  <button
-                    type="submit"
-                    disabled={submitLoading}
-                    className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
-                  >
-                    {submitLoading ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        {editingBlog ? 'Updating...' : 'Creating...'}
-                      </>
-                    ) : (
-                      editingBlog ? 'Update' : 'Create'
-                    )}
+                <div className="admin-modal__actions">
+                  <button type="submit" disabled={submitLoading} className="admin-btn admin-btn--primary">
+                    {submitLoading ? (editingBlog ? 'Updating…' : 'Creating…') : editingBlog ? 'Update' : 'Create'}
                   </button>
                   <button
                     type="button"
@@ -352,7 +403,7 @@ export default function BlogsPage() {
                       setShowModal(false);
                       setEditingBlog(null);
                     }}
-                    className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Cancel
                   </button>

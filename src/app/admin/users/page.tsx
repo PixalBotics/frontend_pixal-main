@@ -91,183 +91,182 @@ function UsersPageContent() {
 
   return (
     <AdminPageLayout>
-      <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-            <p className="text-gray-600 mt-2">Manage system users (excluding yourself)</p>
-          </div>
-          <button
-            onClick={openNewModal}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            + Add User
-          </button>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-title">User Management</h1>
+          <p className="admin-lede">Manage system users (excluding yourself)</p>
         </div>
+        <button type="button" onClick={openNewModal} className="admin-btn admin-btn--primary">
+          Add User
+        </button>
+      </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+      {loading ? (
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
+        </div>
+      ) : (
+        <div className="admin-panel">
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {users.map((user) => (
                   <tr key={user._id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{user.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td>{user.name}</td>
+                    <td>{user.email}</td>
+                    <td>
                       <span
-                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                          user.role === 'admin'
-                            ? 'bg-red-100 text-red-800'
-                            : user.role === 'systemmanager'
-                              ? 'bg-purple-100 text-purple-800'
-                              : 'bg-gray-100 text-gray-800'
-                        }`}
+                        className={
+                          user.role === 'admin' || user.role === 'systemmanager'
+                            ? 'admin-badge admin-badge--accent'
+                            : 'admin-badge'
+                        }
                       >
                         {user.role}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                      <button
-                        onClick={() => handleEdit(user)}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteClick(user)}
-                        disabled={deletingId === user._id}
-                        className="text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1"
-                      >
-                        {deletingId === user._id ? (
-                          <>
-                            <span className="inline-block w-3 h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-                            Deleting...
-                          </>
-                        ) : (
-                          'Delete'
-                        )}
-                      </button>
+                    <td>
+                      <div style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center' }}>
+                        <button type="button" onClick={() => handleEdit(user)} className="admin-link">
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteClick(user)}
+                          disabled={deletingId === user._id}
+                          className="admin-btn admin-btn--danger"
+                        >
+                          {deletingId === user._id ? 'Deleting…' : 'Delete'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {pagination && pagination.totalPages > 1 && (
-              <div className="px-6 py-3 border-t border-gray-200 flex items-center justify-between text-sm text-gray-600">
-                <span>
-                  Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPage(Math.max(1, page - 1))}
-                    disabled={page <= 1}
-                    className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPage(page + 1)}
-                    disabled={page >= pagination.totalPages}
-                    className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
-                </div>
+          </div>
+          {pagination && pagination.totalPages > 1 && (
+            <div className="admin-pagination">
+              <span>
+                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+              </span>
+              <div style={{ display: 'flex', gap: 'var(--space-2xs)' }}>
+                <button
+                  type="button"
+                  onClick={() => setPage(Math.max(1, page - 1))}
+                  disabled={page <= 1}
+                  className="admin-btn admin-btn--ghost"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= pagination.totalPages}
+                  className="admin-btn admin-btn--ghost"
+                >
+                  Next
+                </button>
               </div>
-            )}
-          </div>
-        )}
-
-        {showFormModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
-              <h2 className="text-xl font-bold mb-4 text-gray-900">{editingUser ? 'Edit User' : 'Add User'}</h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                  />
-                </div>
-                {!editingUser && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                    <input
-                      type="password"
-                      required
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                    />
-                  </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                  <select
-                    value={formData.role}
-                    onChange={(e) => setFormData({ ...formData, role: e.target.value as CreateUserData['role'] })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                  >
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
-                    <option value="systemmanager">System Manager</option>
-                  </select>
-                </div>
-                <div className="flex gap-2 pt-4">
-                  <button
-                    type="submit"
-                    disabled={submitLoading}
-                    className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
-                  >
-                    {submitLoading ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        {editingUser ? 'Updating...' : 'Creating...'}
-                      </>
-                    ) : editingUser ? 'Update' : 'Create'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowFormModal(false);
-                      setEditingUser(null);
-                    }}
-                    className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
             </div>
+          )}
+        </div>
+      )}
+
+      {showFormModal && (
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal" role="dialog" aria-modal="true">
+            <h2 className="admin-section-title">{editingUser ? 'Edit User' : 'Add User'}</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label" htmlFor="user-name">
+                  Name
+                </label>
+                <input
+                  id="user-name"
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="admin-input"
+                />
+              </div>
+              <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                <label className="admin-label" htmlFor="user-email">
+                  Email
+                </label>
+                <input
+                  id="user-email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="admin-input"
+                />
+              </div>
+              {!editingUser && (
+                <div className="admin-field" style={{ marginBottom: 'var(--space-md)' }}>
+                  <label className="admin-label" htmlFor="user-password">
+                    Password
+                  </label>
+                  <input
+                    id="user-password"
+                    type="password"
+                    required
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="admin-input"
+                  />
+                </div>
+              )}
+              <div className="admin-field">
+                <label className="admin-label" htmlFor="user-role">
+                  Role
+                </label>
+                <select
+                  id="user-role"
+                  value={formData.role}
+                  onChange={(e) => setFormData({ ...formData, role: e.target.value as CreateUserData['role'] })}
+                  className="admin-select"
+                >
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                  <option value="systemmanager">System Manager</option>
+                </select>
+              </div>
+              <div className="admin-modal__actions">
+                <button type="submit" disabled={submitLoading} className="admin-btn admin-btn--primary">
+                  {submitLoading
+                    ? editingUser
+                      ? 'Updating…'
+                      : 'Creating…'
+                    : editingUser
+                      ? 'Update'
+                      : 'Create'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFormModal(false);
+                    setEditingUser(null);
+                  }}
+                  className="admin-btn admin-btn--ghost"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
-        )}
+        </div>
+      )}
 
         <ConfirmModal
           open={!!deleteTarget}

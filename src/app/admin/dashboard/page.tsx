@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import AdminPageLayout from '@/components/admin/AdminPageLayout';
 import { useAuth, useToast } from '@/hooks';
 import { blogsApi, projectsApi, teamApi, testimonialsApi, usersApi } from '@/api';
@@ -51,70 +52,56 @@ export default function AdminDashboard() {
   }, [token, toast]);
 
   const statCards = [
-    { label: 'Users', value: stats.users, icon: '👥', borderClass: 'border-l-blue-500' },
-    { label: 'Blogs', value: stats.blogs, icon: '📝', borderClass: 'border-l-green-500' },
-    { label: 'Projects', value: stats.projects, icon: '💼', borderClass: 'border-l-purple-500' },
-    { label: 'Team Members', value: stats.team, icon: '👤', borderClass: 'border-l-yellow-500' },
-    { label: 'Testimonials', value: stats.testimonials, icon: '⭐', borderClass: 'border-l-pink-500' },
+    { label: 'Users', value: stats.users },
+    { label: 'Blogs', value: stats.blogs },
+    { label: 'Projects', value: stats.projects },
+    { label: 'Team members', value: stats.team },
+    { label: 'Testimonials', value: stats.testimonials },
   ];
 
   return (
     <AdminPageLayout>
-      <div className="mb-6 lg:mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600 mt-2">Overview of your content management system</p>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-title">Dashboard</h1>
+          <p className="admin-lede">Overview of your content management system</p>
         </div>
+      </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {statCards.map((stat) => (
-              <div
-                key={stat.label}
-                className={`bg-white rounded-lg shadow-md p-6 border-l-4 ${stat.borderClass}`}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-gray-600 text-sm font-medium">{stat.label}</p>
-                    <p className="text-3xl font-bold text-gray-900 mt-2">{stat.value}</p>
-                  </div>
-                  <div className="text-4xl">{stat.icon}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {loading ? (
+        <div className="admin-loading">
+          <div className="admin-spinner" role="status" aria-label="Loading" />
+        </div>
+      ) : (
+        <div className="admin-stat-grid">
+          {statCards.map((stat) => (
+            <div key={stat.label} className="admin-stat">
+              <p className="admin-stat__label">{stat.label}</p>
+              <p className="admin-stat__value">{stat.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
-        <div className="mt-8 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <a
-              href="/admin/users"
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <h3 className="font-semibold text-gray-900">Manage Users</h3>
-              <p className="text-sm text-gray-600 mt-1">Add, edit, or remove users</p>
-            </a>
-            <a
-              href="/admin/blogs"
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <h3 className="font-semibold text-gray-900">Manage Blogs</h3>
-              <p className="text-sm text-gray-600 mt-1">Create or edit blog posts</p>
-            </a>
-            <a
-              href="/admin/projects"
-              className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <h3 className="font-semibold text-gray-900">Manage Projects</h3>
-              <p className="text-sm text-gray-600 mt-1">Add or update projects</p>
-            </a>
+      <div className="admin-panel" style={{ marginTop: 'var(--space-lg)' }}>
+        <div className="admin-panel__pad">
+          <h2 className="admin-section-title">Quick actions</h2>
+          <div className="admin-action-grid">
+            <Link href="/admin/users" className="admin-action">
+              <h3>Manage users</h3>
+              <p>Add, edit, or remove users</p>
+            </Link>
+            <Link href="/admin/blogs" className="admin-action">
+              <h3>Manage blogs</h3>
+              <p>Create or edit blog posts</p>
+            </Link>
+            <Link href="/admin/projects" className="admin-action">
+              <h3>Manage projects</h3>
+              <p>Add or update projects</p>
+            </Link>
           </div>
         </div>
+      </div>
     </AdminPageLayout>
   );
 }
-
