@@ -6,6 +6,7 @@ import siteContent from '@/data/site-content.json';
 import Container from '@/components/ui/Container';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FadeIn, { Stagger, StaggerItem } from '@/components/ui/FadeIn';
+import AmbientGlow from '@/components/ui/AmbientGlow';
 import { getTechBrandColor } from '@/data/tech-brand-colors';
 
 const { partnersSection: ps } = siteContent;
@@ -36,8 +37,9 @@ export default function PartnersSection() {
   }, [totalSets, hovered]);
 
   return (
-    <section className="border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
+      <AmbientGlow tone="blue" side="right" />
+      <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
             eyebrow="06 / Technology"

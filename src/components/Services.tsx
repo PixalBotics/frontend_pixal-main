@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Container from '@/components/ui/Container';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FadeIn, { Stagger, StaggerItem } from '@/components/ui/FadeIn';
+import AmbientGlow from '@/components/ui/AmbientGlow';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 
 const services = [
@@ -61,8 +62,9 @@ const services = [
 
 export default function Services() {
   return (
-    <section className="border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+      <AmbientGlow tone="mixed" side="left" />
+      <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
             eyebrow="05 / Services"

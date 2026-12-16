@@ -5,11 +5,13 @@ import Link from 'next/link';
 import Container from '@/components/ui/Container';
 import Button from '@/components/ui/Button';
 import FadeIn from '@/components/ui/FadeIn';
+import AmbientGlow from '@/components/ui/AmbientGlow';
 
 export default function FinalCta() {
   return (
-    <section className="border-b border-pb-border bg-pb-secondary py-20 sm:py-24 lg:py-28">
-      <Container>
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-20 sm:py-24 lg:py-28">
+      <AmbientGlow tone="mixed" side="both" />
+      <Container className="relative z-10">
         <FadeIn className="mx-auto max-w-3xl text-center">
           <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-pb-accent">
             Next step
