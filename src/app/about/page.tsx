@@ -1,13 +1,13 @@
 import PageHero from '@/components/PageHero';
 import AboutSection from '@/components/AboutSection';
 import Testimonials from '@/components/Testimonials';
+import AboutConnect from '@/components/about/AboutConnect';
 import Reveal from '@/components/ui/Reveal';
 import siteContent from '@/data/site-content.json';
 import seoContent from '@/data/seo-content.json';
 
 const aboutSeo = seoContent.pages.about;
 
-// Server-rendered detail so the About page has real, crawlable substance.
 const ABOUT_DETAILS = [
   {
     heading: 'What Pixalbotics Does',
@@ -44,17 +44,28 @@ export default function AboutPage() {
         topic={ph.topic}
       />
       <AboutSection />
-      <section className="w-full border-b border-pb-border bg-pb-bg py-16 sm:py-20">
-        <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <section className="pb-section w-full border-b border-pb-border bg-pb-bg">
+        <div className="mx-auto w-full max-w-[var(--page-max)] px-[var(--page-gutter)]">
           {ABOUT_DETAILS.map((block, index) => (
-            <Reveal key={block.heading} className="mb-10" delay={index * 90}>
-              <h2 className="mb-3 font-display text-2xl font-semibold text-pb-text sm:text-3xl">{block.heading}</h2>
-              <p className="text-lg leading-8 text-pb-muted">{block.content}</p>
+            <Reveal key={block.heading} className="mb-12 last:mb-0" delay={index * 90}>
+              <h2
+                className="mb-4 font-display font-semibold tracking-tight text-pb-text"
+                style={{ fontSize: 'var(--text-h2)' }}
+              >
+                {block.heading}
+              </h2>
+              <p
+                className="max-w-[70ch] leading-8 text-pb-muted"
+                style={{ fontSize: 'var(--text-lead)' }}
+              >
+                {block.content}
+              </p>
             </Reveal>
           ))}
         </div>
       </section>
       <Testimonials />
+      <AboutConnect />
     </>
   );
 }

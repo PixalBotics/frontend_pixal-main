@@ -12,7 +12,9 @@ export default function Container({
   as: Tag = 'div',
 }: ContainerProps) {
   return (
-    <Tag className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${className}`}>
+    <Tag
+      className={`mx-auto w-full max-w-[var(--page-max)] px-[var(--page-gutter)] ${className}`}
+    >
       {children}
     </Tag>
   );

@@ -43,12 +43,12 @@ export default function Testimonials({
   const currentTestimonials = testimonials.slice(startIndex, startIndex + testimonialsPerPage);
 
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
+    <section className="pb-section relative overflow-hidden border-b border-pb-border bg-pb-secondary">
       <AmbientGlow tone="blue" side="right" />
       <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
-            eyebrow="09 / Testimonials"
+            eyebrow="Testimonials"
             title="What our clients say."
             description="Authentic feedback from teams who partnered with Pixalbotics on software, AI, and growth systems."
           />
@@ -83,13 +83,13 @@ export default function Testimonials({
 
                   return (
                     <StaggerItem key={testimonial._id}>
-                      <blockquote className="flex h-full flex-col rounded-sm border border-pb-border bg-pb-bg p-6 sm:p-7">
+                      <blockquote className="pb-card flex h-full flex-col bg-pb-bg p-6 sm:p-8">
                         <div className="mb-4 flex gap-1" aria-label={`${stars} out of 5 stars`}>
                           {[...Array(stars)].map((_, i) => (
                             <StarIcon key={i} className="h-4 w-4 text-pb-accent" size={16} />
                           ))}
                         </div>
-                        <p className="flex-1 text-sm leading-relaxed text-pb-muted sm:text-base">
+                        <p className="flex-1 leading-relaxed text-pb-muted">
                           &ldquo;{text}&rdquo;
                         </p>
                         <footer className="mt-6 border-t border-pb-border pt-4">

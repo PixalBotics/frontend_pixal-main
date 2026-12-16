@@ -41,27 +41,32 @@ const steps = [
 
 export default function ProcessSection() {
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+    <section className="pb-section relative overflow-hidden border-b border-pb-border bg-pb-bg">
       <AmbientGlow tone="mixed" side="left" />
       <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
-            eyebrow="08 / Process"
+            eyebrow="Process"
             title="A clear path from idea to production."
             description="Structured delivery without process theater — every stage exists to reduce risk and raise quality."
           />
         </FadeIn>
 
         <Stagger
-          className="mt-12 grid gap-px overflow-hidden rounded-sm border border-pb-border bg-pb-border sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-border sm:grid-cols-2 lg:grid-cols-5"
           stagger={0.07}
           delay={0.05}
         >
           {steps.map((step) => (
-            <StaggerItem key={step.id} className="bg-pb-secondary p-6 sm:p-7">
-              <p className="font-mono text-xs tracking-[0.18em] text-pb-accent">{step.id}</p>
-              <h3 className="mt-4 font-display text-lg font-semibold text-pb-text">{step.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-pb-muted">{step.description}</p>
+            <StaggerItem key={step.id} className="bg-pb-secondary p-6 sm:p-8">
+              <p className="text-sm font-medium text-pb-accent">{step.id}</p>
+              <h3
+                className="mt-4 font-display font-semibold text-pb-text"
+                style={{ fontSize: 'var(--text-h3)' }}
+              >
+                {step.title}
+              </h3>
+              <p className="mt-3 leading-relaxed text-pb-muted">{step.description}</p>
             </StaggerItem>
           ))}
         </Stagger>

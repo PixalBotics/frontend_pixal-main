@@ -9,21 +9,25 @@ import AmbientGlow from '@/components/ui/AmbientGlow';
 
 export default function FinalCta() {
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-20 sm:py-24 lg:py-28">
+    <section className="pb-section relative overflow-hidden border-b border-pb-border bg-pb-secondary">
       <AmbientGlow tone="mixed" side="both" />
       <Container className="relative z-10">
-        <FadeIn className="mx-auto max-w-3xl text-center">
-          <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-pb-accent">
-            Next step
-          </p>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-pb-text sm:text-4xl lg:text-5xl">
+        <FadeIn className="mx-auto max-w-4xl text-center">
+          <p className="pb-section-label">Next step</p>
+          <h2
+            className="font-display font-semibold tracking-tight text-pb-text"
+            style={{ fontSize: 'var(--text-h2)' }}
+          >
             Have an idea? Let&apos;s engineer it.
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-pb-muted sm:text-lg">
+          <p
+            className="mx-auto mt-5 max-w-2xl leading-relaxed text-pb-muted"
+            style={{ fontSize: 'var(--text-lead)' }}
+          >
             Tell us what you&apos;re building. We&apos;ll help you shape the product, choose the stack,
             and ship with confidence.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link href="/contact">
               <Button size="lg" showArrow>
                 Start a Conversation

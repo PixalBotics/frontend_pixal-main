@@ -75,14 +75,12 @@ export default function TrustSection() {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-10 sm:py-12">
+    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-12 sm:py-14">
       <AmbientGlow tone="blue" side="left" />
       <Container className="relative z-10">
         <FadeIn className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-pb-muted">
-            Verified presence
-          </p>
-          <ul className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
+          <p className="pb-section-label mb-0 text-pb-muted">Verified presence</p>
+          <ul className="flex flex-wrap items-center gap-x-7 gap-y-4 sm:gap-x-10">
             {profiles.map((item) => {
               const isHovered = hovered === item.label;
               const Icon = item.Icon;

@@ -13,6 +13,23 @@
 
   --background: var(--pb-bg);
   --foreground: var(--pb-text);
+
+  /* Page shell — normal readable measure */
+  --page-max: 1620px;
+  --page-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  /* Comfortable type — not tiny, not oversized */
+  --text-body: 1rem;
+  --text-lead: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);
+  --text-h2: clamp(1.75rem, 1.45rem + 1vw, 2.5rem);
+  --text-h1: clamp(2.25rem, 1.75rem + 1.5vw, 3.15rem);
+  --text-label: 0.875rem;
+
+  /* Shared section / card chrome */
+  --section-y: clamp(3.5rem, 3rem + 1.5vw, 5.5rem);
+  --radius-card: 1.25rem;
+  --radius-card-inner: 1rem;
 }
 
 @theme inline {
@@ -29,6 +46,14 @@
   --font-sans: var(--font-inter);
   --font-display: var(--font-display-family);
   --font-mono: var(--font-jetbrains);
+  --container-page: var(--page-max);
+}
+
+/* Match Interchanges side gutters for legacy `container` usages */
+@utility container {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
 }
 
 html {
@@ -88,7 +113,40 @@ body {
   background: var(--pb-bg);
   color: var(--pb-text);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.65;
   letter-spacing: -0.011em;
+}
+
+/* Shared marketing section rhythm + card surface */
+.pb-section {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+.pb-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--pb-border);
+  background: color-mix(in srgb, var(--pb-bg-secondary) 88%, transparent);
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.pb-card:hover {
+  border-color: color-mix(in srgb, var(--pb-accent) 45%, var(--pb-border));
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--pb-accent) 40%, transparent);
+}
+
+.pb-section-label {
+  margin-bottom: 1rem;
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--pb-accent);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Section ambient glow — brand light wash behind content */
@@ -236,7 +294,7 @@ summary:focus-visible {
 .pb-logo-wordmark {
   display: inline-flex;
   align-items: center;
-  height: 100%;
+  height: auto;
   line-height: 1;
 }
 
@@ -250,6 +308,18 @@ summary:focus-visible {
   line-height: 1;
   /* Optical vertical center next to mark (font ascent sits high) */
   transform: translateY(1px);
+}
+
+header.pb-header--light .pb-logo-wordmark__title {
+  background: linear-gradient(
+    185deg,
+    #1a1a22 0%,
+    #2a3142 45%,
+    #4a5568 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
 }
 
 .pb-logo-wordmark__title {
@@ -392,7 +462,21 @@ textarea::placeholder {
 .rich-content {
   color: var(--pb-text-muted);
   line-height: 1.75;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   word-wrap: break-word;
+}
+.rich-content pre,
+.rich-content code,
+.rich-content table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.rich-content pre,
+.rich-content table {
+  display: block;
 }
 .rich-content p {
   margin-bottom: 1rem;

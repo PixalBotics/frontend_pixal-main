@@ -111,7 +111,7 @@ function BlogsPageInner() {
       />
       <section
         ref={sectionRef}
-        className="relative w-full overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24"
+        className="pb-section relative w-full overflow-hidden border-b border-pb-border bg-pb-bg"
       >
         <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-12">

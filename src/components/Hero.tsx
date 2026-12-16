@@ -95,7 +95,7 @@ export default function Hero() {
         >
           <motion.p
             {...fade(0)}
-            className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-pb-text"
+            className="pb-section-label mb-5 flex items-center gap-3 text-pb-text"
           >
             <span className="inline-block h-px w-8 bg-pb-accent" aria-hidden />
             {heroCopy.badge}
@@ -104,8 +104,8 @@ export default function Hero() {
           <motion.h1
             id="hero-heading"
             {...fade(0.08)}
-            className="font-display max-w-[18ch] min-w-0 overflow-wrap-anywhere text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:max-w-none sm:text-5xl lg:text-[3.15rem] xl:text-[3.65rem] 2xl:text-[3.9rem]"
-            style={{ overflowWrap: 'break-word' }}
+            className="font-display max-w-[18ch] min-w-0 overflow-wrap-anywhere font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:max-w-none"
+            style={{ overflowWrap: 'break-word', fontSize: 'var(--text-h1)' }}
           >
             <span className="block">{heroCopy.titleLine1}</span>
             <span className="block sm:whitespace-nowrap">{heroCopy.titleLine2}</span>
@@ -118,7 +118,8 @@ export default function Hero() {
 
           <motion.p
             {...fade(0.16)}
-            className="mt-6 max-w-xl text-base leading-relaxed tracking-normal text-pb-muted sm:max-w-2xl sm:text-lg"
+            className="mt-6 max-w-xl leading-relaxed tracking-normal text-pb-muted sm:max-w-2xl"
+            style={{ fontSize: 'var(--text-lead)' }}
           >
             {heroCopy.subtitle}
           </motion.p>

@@ -11,6 +11,7 @@ import {
   FiMenu,
   FiX,
   FiChevronRight,
+  FiChevronDown,
   FiMail,
   FiPhone,
   FiClock,
@@ -20,6 +21,7 @@ import {
   FiInstagram,
   FiArrowRight,
   FiArrowLeft,
+  FiArrowUp,
   FiCheck,
   FiStar,
   FiTrendingUp,
@@ -96,12 +98,20 @@ export const ChevronRightIcon = ({ className = '', size = 24 }: IconProps) => (
   <FiChevronRight className={className} size={size} />
 );
 
+export const ChevronDownIcon = ({ className = '', size = 24 }: IconProps) => (
+  <FiChevronDown className={className} size={size} />
+);
+
 export const ArrowRightIcon = ({ className = '', size = 24 }: IconProps) => (
   <FiArrowRight className={className} size={size} />
 );
 
 export const ArrowLeftIcon = ({ className = '', size = 24 }: IconProps) => (
   <FiArrowLeft className={className} size={size} />
+);
+
+export const ArrowUpIcon = ({ className = '', size = 24 }: IconProps) => (
+  <FiArrowUp className={className} size={size} />
 );
 
 // Contact Icons

@@ -24,7 +24,7 @@ export default function Logo({ className = '', showText = true }: LogoProps) {
   return (
     <Link
       href="/"
-      className={`group inline-flex h-full items-center gap-2.5 sm:gap-3 ${className}`}
+      className={`group inline-flex h-auto items-center gap-2.5 sm:gap-3 ${className}`}
       aria-label="Pixalbotics home"
     >
       <span className="relative block h-9 w-11 shrink-0 [perspective:480px] sm:h-10 sm:w-12">

@@ -16,7 +16,7 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+    <section className="pb-section relative overflow-hidden border-b border-pb-border bg-pb-bg">
       <AmbientGlow tone="mixed" side="center" />
       <Container className="relative z-10">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -26,14 +26,15 @@ export default function FAQ() {
               title={fs.title}
               description={fs.subtitle}
             />
-            <div className="mt-8 rounded-sm border border-pb-border bg-pb-secondary p-6">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-pb-accent">
-                {fs.sideBadge}
-              </p>
-              <h3 className="mt-3 font-display text-xl font-semibold text-pb-text">
+            <div className="pb-card mt-8 bg-pb-secondary p-6 sm:p-8">
+              <p className="pb-section-label mb-0">{fs.sideBadge}</p>
+              <h3
+                className="mt-3 font-display font-semibold text-pb-text"
+                style={{ fontSize: 'var(--text-h3)' }}
+              >
                 {fs.sideTitle}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-pb-muted">{fs.sideBody}</p>
+              <p className="mt-3 leading-relaxed text-pb-muted">{fs.sideBody}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={fs.contactCta.href}>
                   <Button size="sm" showArrow>
@@ -55,21 +56,19 @@ export default function FAQ() {
               return (
                 <StaggerItem key={faq.question}>
                   <div
-                    className={`overflow-hidden rounded-sm border transition-colors ${
+                    className={`overflow-hidden rounded-[var(--radius-card-inner)] border transition-colors ${
                       open ? 'border-pb-accent/40 bg-pb-secondary' : 'border-pb-border bg-pb-secondary/50'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpenIndex(open ? null : index)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+                      className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6 sm:py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent/60"
                       aria-expanded={open}
                     >
-                      <span className="text-sm font-medium text-pb-text sm:text-base">
-                        {faq.question}
-                      </span>
+                      <span className="font-medium text-pb-text">{faq.question}</span>
                       <span
-                        className={`font-mono text-pb-accent transition-transform ${
+                        className={`text-pb-accent transition-transform ${
                           open ? 'rotate-45' : ''
                         }`}
                         aria-hidden

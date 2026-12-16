@@ -24,11 +24,47 @@
       {
         "label": "Insights",
         "href": "/blogs"
+      },
+      {
+        "label": "Booking",
+        "href": "/booking"
+      }
+    ],
+    "serviceLinks": [
+      {
+        "label": "All Services",
+        "href": "/services",
+        "description": "Full capability overview"
+      },
+      {
+        "label": "Web Development",
+        "href": "/services/web-development",
+        "description": "SaaS, platforms, and web products"
+      },
+      {
+        "label": "Mobile App Development",
+        "href": "/services/mobile-app-development",
+        "description": "iOS and Android from brief to store"
+      },
+      {
+        "label": "AI Solutions",
+        "href": "/services/ai-solutions",
+        "description": "Automation and intelligent workflows"
+      },
+      {
+        "label": "CRM & GoHighLevel",
+        "href": "/services/crm-gohighlevel",
+        "description": "Pipelines, funnels, and revenue ops"
+      },
+      {
+        "label": "Digital Marketing",
+        "href": "/services/digital-marketing",
+        "description": "Brand systems and growth campaigns"
       }
     ],
     "cta": {
-      "label": "Contact Us",
-      "href": "/contact"
+      "label": "Book a Session",
+      "href": "/booking"
     }
   },
   "hero": {
@@ -510,17 +546,15 @@
   },
   "footer": {
     "tagline": "Pixalbotics is a software development and AI agency building custom software, web and mobile apps, AI automation and CRM systems for growing brands.",
-    "newsletterTitle": "Subscribe to Newsletter",
+    "newsletterTitle": "Newsletter",
     "emailPlaceholder": "Enter your email",
-    "subscribeCta": "Subscribe",
-    "quickLinksTitle": "Quick Links",
+    "subscribeCta": "Join",
     "companyTitle": "Company",
-    "contactTitle": "Contact Us",
-    "phoneLabel": "Phone",
-    "whatsappLabel": "WhatsApp",
-    "whatsappPkNote": "Pakistan — urgent & estimates",
-    "hoursLine": "Mon - Fri: 9AM - 6PM",
-    "copyrightBrand": "pixalbotics",
+    "serviceTitle": "Service",
+    "callUsTitle": "Call us",
+    "emailUsTitle": "Email us",
+    "backToTopLabel": "Back to top",
+    "copyrightBrand": "Pixalbotics",
     "bottomLinks": [
       {
         "label": "Privacy",
@@ -535,52 +569,44 @@
         "href": "/cookies"
       }
     ],
-    "quickLinks": [
+    "companyLinks": [
       {
-        "label": "Home",
-        "href": "/"
+        "label": "About",
+        "href": "/about"
       },
       {
         "label": "Services",
         "href": "/services"
       },
       {
-        "label": "AI Solutions",
-        "href": "/services/ai-solutions"
-      },
-      {
         "label": "Projects",
         "href": "/projects"
       },
       {
-        "label": "Blogs",
-        "href": "/blogs"
+        "label": "Team",
+        "href": "/team"
       },
       {
         "label": "Contact",
         "href": "/contact"
       }
     ],
-    "companyLinks": [
+    "serviceLinks": [
       {
-        "label": "About Us",
-        "href": "/about"
+        "label": "AI Solutions",
+        "href": "/services/ai-solutions"
       },
       {
-        "label": "For AI Assistants",
-        "href": "/ai"
+        "label": "Web Development",
+        "href": "/services/web-development"
       },
       {
-        "label": "Privacy Policy",
-        "href": "/privacy"
+        "label": "Mobile Apps",
+        "href": "/services/mobile-app-development"
       },
       {
-        "label": "Terms of Service",
-        "href": "/terms"
-      },
-      {
-        "label": "Careers",
-        "href": "/careers"
+        "label": "Digital Marketing",
+        "href": "/services/digital-marketing"
       }
     ],
     "socialLinks": [

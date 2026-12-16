@@ -98,22 +98,26 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="relative w-full overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24" ref={ref}>
+    <section className="pb-section relative w-full overflow-hidden border-b border-pb-border bg-pb-bg" ref={ref}>
 
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[var(--page-max)] px-[var(--page-gutter)]">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mb-12 text-center lg:mb-16"
         >
-          <div className="inline-block mb-4 font-mono text-xs uppercase tracking-[0.22em] text-pb-accent">
-            {cc.badge}
-          </div>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-pb-text mb-6">
+          <p className="pb-section-label">{cc.badge}</p>
+          <h2
+            className="mb-6 font-display font-semibold text-pb-text"
+            style={{ fontSize: 'var(--text-h1)' }}
+          >
             {cc.title}
           </h2>
-          <p className="text-xl sm:text-2xl text-pb-muted max-w-3xl mx-auto leading-relaxed">
+          <p
+            className="mx-auto max-w-3xl leading-relaxed text-pb-muted"
+            style={{ fontSize: 'var(--text-lead)' }}
+          >
             {cc.subtitle}
           </p>
         </motion.div>

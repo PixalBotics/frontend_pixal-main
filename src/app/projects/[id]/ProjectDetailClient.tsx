@@ -190,10 +190,10 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
           initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: PB_DURATION.slow, ease: PB_EASE }}
-          className="grid gap-8 rounded-[1.5rem] border border-pb-border bg-pb-secondary/60 p-5 sm:p-7 lg:grid-cols-[1.15fr_0.95fr] lg:gap-10"
+          className="grid min-w-0 gap-8 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/60 p-5 sm:p-7 lg:grid-cols-[1.15fr_0.95fr] lg:gap-10"
         >
-          <div className="relative">
-            <div className="relative overflow-hidden rounded-2xl border border-pb-border bg-[#0c0c14] p-4 sm:p-6">
+          <div className="relative min-w-0">
+            <div className="relative overflow-hidden rounded-[var(--radius-card-inner)] border border-pb-border bg-pb-bg p-4 sm:p-6">
               <DeviceMock imageSrc={activeSrc} name={project.name} />
               {slides.length > 1 && (
                 <>
@@ -244,8 +244,8 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
           </div>
 
-          <div className="flex flex-col justify-center">
-            <span className="inline-flex w-fit rounded-full bg-pb-accent/20 px-3 py-1 text-xs font-medium text-pb-accent">
+          <div className="flex min-w-0 flex-col justify-center">
+            <span className="inline-flex max-w-full w-fit truncate rounded-full bg-pb-accent/20 px-3 py-1 text-xs font-medium text-pb-accent">
               {category}
             </span>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -289,16 +289,18 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
               ].map(({ label, value, Icon, ok }) => (
                 <div
                   key={label}
-                  className="rounded-xl border border-pb-border bg-pb-bg/50 px-3 py-3"
+                  className="min-w-0 rounded-xl border border-pb-border bg-pb-bg/50 px-3 py-3"
                 >
                   <dt className="flex items-center gap-1.5 text-[11px] text-pb-muted">
-                    <Icon size={12} className={ok ? 'text-emerald-400' : 'text-pb-accent'} />
+                    <Icon size={12} className={`shrink-0 ${ok ? 'text-emerald-400' : 'text-pb-accent'}`} />
                     {label}
                   </dt>
                   <dd
-                    className={`mt-1 text-sm font-medium ${
+                    className={`mt-1 break-words text-sm font-medium ${
                       ok ? 'text-emerald-400' : 'text-pb-text'
                     }`}
+                    style={{ overflowWrap: 'anywhere' }}
+                    title={value}
                   >
                     {value}
                   </dd>
@@ -338,38 +340,41 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
         </div>
 
         {/* Tab panels */}
-        <section className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.9fr]">
-          <div className="space-y-6">
+        <section className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[1.2fr_0.9fr]">
+          <div className="min-w-0 space-y-6">
             {tab === 'overview' && (
               <>
-                <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+                <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                   <h2 className="font-display text-xl font-semibold text-white">Project Overview</h2>
                   {project.description ? (
                     <div
-                      className="rich-content mt-4 text-base leading-relaxed text-pb-muted"
+                      className="project-overview-content rich-content mt-4 min-w-0 text-base leading-relaxed text-pb-muted"
                       dangerouslySetInnerHTML={{ __html: project.description }}
                     />
                   ) : (
                     <p className="mt-4 text-pb-muted">No description available.</p>
                   )}
                 </article>
-                <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+                <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                   <h2 className="font-display text-xl font-semibold text-white">The Problem</h2>
                   <ul className="mt-4 space-y-2">
                     {problems.map((p) => (
-                      <li key={p} className="flex gap-2 text-sm text-pb-muted">
+                      <li key={p} className="flex min-w-0 gap-2 break-words text-sm text-pb-muted">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pb-accent" />
-                        {p}
+                        <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{p}</span>
                       </li>
                     ))}
                   </ul>
                 </article>
-                <article className="rounded-2xl border border-pb-accent/30 bg-pb-accent/10 p-6">
+                <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-accent/30 bg-pb-accent/10 p-5 sm:p-6">
                   <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-white">
-                    <ZapIcon size={20} className="text-pb-accent" />
+                    <ZapIcon size={20} className="shrink-0 text-pb-accent" />
                     Our Solution
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-pb-muted sm:text-base">
+                  <p
+                    className="mt-3 break-words text-sm leading-relaxed text-pb-muted sm:text-base"
+                    style={{ overflowWrap: 'anywhere' }}
+                  >
                     {project.solution?.trim() ||
                       `We engineered ${project.name} as a focused product experience — clear UX, solid architecture, and delivery that holds up in production.`}
                   </p>
@@ -378,15 +383,15 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
 
             {tab === 'features' && (
-              <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+              <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-white">Key Features</h2>
                 <ul className="mt-5 space-y-3">
                   {features.map((f) => (
-                    <li key={f} className="flex gap-3 text-sm text-pb-muted sm:text-base">
+                    <li key={f} className="flex min-w-0 gap-3 break-words text-sm text-pb-muted sm:text-base">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-pb-accent text-white">
                         <CheckIcon size={12} />
                       </span>
-                      {f}
+                      <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -394,18 +399,20 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
 
             {tab === 'tech' && (
-              <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+              <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-white">Technology Stack</h2>
                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {tech.map((t) => (
                     <div
                       key={t}
-                      className="flex flex-col items-center gap-2 rounded-xl border border-pb-border bg-pb-bg/60 px-3 py-4 text-center"
+                      className="flex min-w-0 flex-col items-center gap-2 rounded-xl border border-pb-border bg-pb-bg/60 px-3 py-4 text-center"
                     >
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pb-accent/15 font-display text-sm font-semibold text-pb-accent">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pb-accent/15 font-display text-sm font-semibold text-pb-accent">
                         {t.slice(0, 2)}
                       </span>
-                      <span className="text-sm text-pb-text">{t}</span>
+                      <span className="w-full break-words text-sm text-pb-text" style={{ overflowWrap: 'anywhere' }}>
+                        {t}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -413,17 +420,19 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
 
             {tab === 'process' && (
-              <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+              <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-white">Delivery Process</h2>
                 <ol className="mt-5 space-y-4">
                   {processSteps.map((step, i) => (
-                    <li key={`${step.title}-${i}`} className="flex gap-3">
+                    <li key={`${step.title}-${i}`} className="flex min-w-0 gap-3">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pb-accent text-sm font-semibold text-white">
                         {i + 1}
                       </span>
-                      <div>
-                        <p className="font-medium text-white">{step.title}</p>
-                        <p className="mt-1 text-sm text-pb-muted">{step.body}</p>
+                      <div className="min-w-0">
+                        <p className="break-words font-medium text-white">{step.title}</p>
+                        <p className="mt-1 break-words text-sm text-pb-muted" style={{ overflowWrap: 'anywhere' }}>
+                          {step.body}
+                        </p>
                       </div>
                     </li>
                   ))}
@@ -432,11 +441,15 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
 
             {tab === 'challenges' && (
-              <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+              <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-white">Challenges</h2>
                 <ul className="mt-5 space-y-3">
                   {problems.map((p) => (
-                    <li key={p} className="rounded-xl border border-pb-border bg-pb-bg/40 px-4 py-3 text-sm text-pb-muted">
+                    <li
+                      key={p}
+                      className="break-words rounded-xl border border-pb-border bg-pb-bg/40 px-4 py-3 text-sm text-pb-muted"
+                      style={{ overflowWrap: 'anywhere' }}
+                    >
                       {p}
                     </li>
                   ))}
@@ -445,16 +458,21 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
             )}
 
             {tab === 'results' && (
-              <article className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+              <article className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-white">Results</h2>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {resultCards.map((r) => (
                     <div
                       key={`${r.value}-${r.label}`}
-                      className="rounded-xl border border-pb-border bg-pb-bg/50 p-4"
+                      className="min-w-0 rounded-xl border border-pb-border bg-pb-bg/50 p-4"
                     >
-                      <p className="font-display text-2xl font-semibold text-pb-accent">{r.value}</p>
-                      <p className="mt-1 text-sm text-pb-muted">{r.label}</p>
+                      <p
+                        className="break-words font-display text-2xl font-semibold text-pb-accent"
+                        style={{ overflowWrap: 'anywhere' }}
+                      >
+                        {r.value}
+                      </p>
+                      <p className="mt-1 break-words text-sm text-pb-muted">{r.label}</p>
                     </div>
                   ))}
                 </div>
@@ -463,43 +481,49 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
           </div>
 
           {/* Sticky side panel mirrors mock right column */}
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
               <h2 className="font-display text-lg font-semibold text-white">Key Features</h2>
               <ul className="mt-4 space-y-3">
                 {features.slice(0, 5).map((f) => (
-                  <li key={f} className="flex gap-2.5 text-sm text-pb-muted">
+                  <li key={f} className="flex min-w-0 gap-2.5 text-sm text-pb-muted">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-pb-accent text-white">
                       <CheckIcon size={12} />
                     </span>
-                    {f}
+                    <span className="min-w-0 break-words" style={{ overflowWrap: 'anywhere' }}>{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+            <div className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
               <h2 className="font-display text-lg font-semibold text-white">Technology Stack</h2>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {tech.map((t) => (
                   <div
                     key={t}
-                    className="rounded-lg border border-pb-border bg-pb-bg/50 px-3 py-2 text-center text-xs text-pb-text"
+                    className="min-w-0 break-words rounded-lg border border-pb-border bg-pb-bg/50 px-3 py-2 text-center text-xs text-pb-text"
+                    style={{ overflowWrap: 'anywhere' }}
                   >
                     {t}
                   </div>
                 ))}
               </div>
             </div>
-            <div className="rounded-2xl border border-pb-border bg-pb-secondary/50 p-6">
+            <div className="min-w-0 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/50 p-5 sm:p-6">
               <h2 className="font-display text-lg font-semibold text-white">Results</h2>
               <div className="mt-4 space-y-2">
                 {resultCards.map((r) => (
                   <div
                     key={`side-${r.value}-${r.label}`}
-                    className="flex items-center justify-between rounded-lg border border-pb-border bg-pb-bg/40 px-3 py-2"
+                    className="flex min-w-0 items-start justify-between gap-3 rounded-lg border border-pb-border bg-pb-bg/40 px-3 py-2"
                   >
-                    <span className="text-xs text-pb-muted">{r.label}</span>
-                    <span className="text-sm font-semibold text-pb-accent">{r.value}</span>
+                    <span className="min-w-0 break-words text-xs text-pb-muted">{r.label}</span>
+                    <span
+                      className="max-w-[55%] shrink-0 break-words text-right text-sm font-semibold text-pb-accent"
+                      style={{ overflowWrap: 'anywhere' }}
+                    >
+                      {r.value}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -516,9 +540,9 @@ export default function ProjectDetailClient({ id, initialProject }: Props) {
           </section>
         )}
 
-        <div className="mt-14 flex flex-col gap-4 rounded-2xl border border-pb-border bg-pb-secondary/40 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-display text-xl font-semibold text-white">
+        <div className="mt-14 flex min-w-0 flex-col gap-4 overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-secondary/40 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="break-words font-display text-xl font-semibold text-white" style={{ overflowWrap: 'anywhere' }}>
               Build something like {project.name}
             </h2>
             <p className="mt-1 text-sm text-pb-muted">Tell us your goals — we&apos;ll shape the delivery plan.</p>

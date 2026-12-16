@@ -37,12 +37,12 @@ export default function PartnersSection() {
   }, [totalSets, hovered]);
 
   return (
-    <section className="relative overflow-hidden border-b border-pb-border bg-pb-secondary py-16 sm:py-20 lg:py-24">
+    <section className="pb-section relative overflow-hidden border-b border-pb-border bg-pb-secondary">
       <AmbientGlow tone="blue" side="right" />
       <Container className="relative z-10">
         <FadeIn>
           <SectionHeading
-            eyebrow="06 / Technology"
+            eyebrow="Technology"
             title={ps.title}
             description={ps.subtitle}
           />
@@ -50,7 +50,7 @@ export default function PartnersSection() {
 
         <Stagger
           key={currentSet}
-          className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-pb-border bg-pb-border sm:grid-cols-3 lg:grid-cols-6"
+          className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-pb-border bg-pb-border sm:grid-cols-3 lg:grid-cols-6"
           stagger={0.05}
         >
           {partners.map((partner) => {
