@@ -1,11 +1,43 @@
 import { api } from './client';
 import { API_ENDPOINTS } from './config';
 
+export interface VisitorIpProfile {
+  ip: string;
+  hits: number;
+  pageviews: number;
+  clicks: number;
+  daysActive: number;
+  spanDays: number;
+  firstSeen: string;
+  lastSeen: string;
+  countries?: string[];
+  cities?: string[];
+  paths?: string[];
+  referrers?: string[];
+  fingerprint: {
+    visitorKeys: string[];
+    browsers: string[];
+    oses: string[];
+    devices: string[];
+    timezones: string[];
+    languages: string[];
+    userAgents: string[];
+  };
+  contacts: Array<{
+    name: string;
+    email: string;
+    phone?: string;
+    subject?: string;
+    createdAt?: string;
+  }>;
+}
+
 export interface VisitorDashboardData {
   days: number;
   totals: {
     pageviews: number;
     uniqueVisitors: number;
+    uniqueIps?: number;
     returningApprox: number;
     clicks: number;
     avgSessionMs: number;
@@ -30,6 +62,7 @@ export interface VisitorDashboardData {
     clickTarget?: string;
     createdAt?: string;
   }>;
+  byIp?: VisitorIpProfile[];
   replayCount?: number;
 }
 

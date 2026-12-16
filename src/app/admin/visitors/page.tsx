@@ -8,6 +8,7 @@ import {
   analyticsApi,
   VisitorDashboardData,
   SessionReplayMeta,
+  VisitorIpProfile,
 } from '@/api';
 import { getErrorMessage } from '@/api/client';
 
@@ -86,7 +87,10 @@ export default function AdminVisitorsPage() {
       <div className="admin-page-head">
         <div>
           <h1 className="admin-title">Visitor Intelligence</h1>
-          <p className="admin-lede">Cookieless analytics + local GeoIP + rrweb session replay (self-hosted).</p>
+          <p className="admin-lede">
+            Same IP = one profile (hits + days). Email/phone only if they submitted Contact from that IP —
+            browser fingerprint cannot invent an email.
+          </p>
         </div>
         <select
           value={days}
@@ -109,7 +113,8 @@ export default function AdminVisitorsPage() {
           <div className="admin-stat-grid" style={{ marginBottom: 'var(--space-lg)' }}>
             {[
               { label: 'Pageviews', value: totals?.pageviews ?? 0 },
-              { label: 'Unique (approx)', value: totals?.uniqueVisitors ?? 0 },
+              { label: 'Unique IPs', value: totals?.uniqueIps ?? data?.byIp?.length ?? 0 },
+              { label: 'Unique (UA hash)', value: totals?.uniqueVisitors ?? 0 },
               { label: 'Returning (approx)', value: totals?.returningApprox ?? 0 },
               { label: 'Clicks', value: totals?.clicks ?? 0 },
               { label: 'Avg time on page', value: fmtMs(totals?.avgSessionMs ?? 0) },
@@ -141,6 +146,131 @@ export default function AdminVisitorsPage() {
                 empty="No GeoIP hits yet"
               />
             </Panel>
+          </div>
+
+          <div className="admin-panel" style={{ marginBottom: 'var(--space-lg)' }}>
+            <div className="admin-panel__head">
+              <h2 className="admin-section-title" style={{ margin: 0 }}>
+                Visitors by IP
+              </h2>
+              <p className="admin-lede" style={{ marginTop: 'var(--space-2xs)' }}>
+                Repeat hits from the same IP collapse into one row. Contact fields appear only from form
+                submissions tied to that IP.
+              </p>
+            </div>
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>IP / Geo</th>
+                    <th>Hits</th>
+                    <th>Days active</th>
+                    <th>First → last</th>
+                    <th>Fingerprint</th>
+                    <th>Contact</th>
+                    <th>Paths</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(data?.byIp || []).map((row: VisitorIpProfile) => (
+                    <tr key={row.ip}>
+                      <td>
+                        <div style={{ fontFamily: 'monospace', fontSize: 'var(--text-xs)', fontWeight: 600 }}>
+                          {row.ip}
+                        </div>
+                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+                          {[...(row.cities || []), ...(row.countries || [])]
+                            .filter(Boolean)
+                            .filter((v, i, a) => a.indexOf(v) === i)
+                            .join(', ') || 'n/a'}
+                        </div>
+                      </td>
+                      <td className="num">
+                        {row.hits}
+                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+                          {row.pageviews} views · {row.clicks} clicks
+                        </div>
+                      </td>
+                      <td className="num">
+                        {row.daysActive}
+                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+                          span ~{row.spanDays}d
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 'var(--text-xs)', whiteSpace: 'nowrap' }}>
+                        <div>{row.firstSeen ? new Date(row.firstSeen).toLocaleString() : 'n/a'}</div>
+                        <div style={{ color: 'var(--color-muted)' }}>
+                          → {row.lastSeen ? new Date(row.lastSeen).toLocaleString() : 'n/a'}
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 'var(--text-xs)', maxWidth: '14rem' }}>
+                        <div>
+                          {[...(row.fingerprint?.browsers || []), ...(row.fingerprint?.oses || []), ...(row.fingerprint?.devices || [])]
+                            .filter(Boolean)
+                            .join(' · ') || 'n/a'}
+                        </div>
+                        <div style={{ color: 'var(--color-muted)' }}>
+                          TZ: {(row.fingerprint?.timezones || []).filter(Boolean).join(', ') || 'n/a'}
+                        </div>
+                        <div style={{ color: 'var(--color-muted)' }}>
+                          Lang: {(row.fingerprint?.languages || []).filter(Boolean).slice(0, 2).join(', ') || 'n/a'}
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: 'monospace',
+                            marginTop: 4,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                          title={(row.fingerprint?.visitorKeys || []).join(', ')}
+                        >
+                          key: {(row.fingerprint?.visitorKeys || [])[0]?.slice(0, 12) || 'n/a'}…
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 'var(--text-xs)', maxWidth: '12rem' }}>
+                        {row.contacts?.length ? (
+                          row.contacts.map((c) => (
+                            <div key={`${c.email}-${c.createdAt}`} style={{ marginBottom: 6 }}>
+                              <div style={{ fontWeight: 600 }}>{c.name}</div>
+                              <a className="admin-link" href={`mailto:${c.email}`}>
+                                {c.email}
+                              </a>
+                              {c.phone ? (
+                                <div>
+                                  <a className="admin-link" href={`tel:${c.phone}`}>
+                                    {c.phone}
+                                  </a>
+                                </div>
+                              ) : null}
+                            </div>
+                          ))
+                        ) : (
+                          <span style={{ color: 'var(--color-muted)' }}>No form yet</span>
+                        )}
+                      </td>
+                      <td
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          maxWidth: '10rem',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                        title={(row.paths || []).join(', ')}
+                      >
+                        {(row.paths || []).filter(Boolean).slice(0, 4).join(', ') || 'n/a'}
+                      </td>
+                    </tr>
+                  ))}
+                  {!data?.byIp?.length && (
+                    <tr>
+                      <td colSpan={7} className="admin-empty">
+                        No IP profiles yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div className="admin-panel" style={{ marginBottom: 'var(--space-lg)' }}>
