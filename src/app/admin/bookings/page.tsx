@@ -67,7 +67,7 @@ export default function BookingsAdminPage() {
     setLoading(true);
     try {
       const response = await bookingApi.getAll(
-        { page, limit, search: search || undefined, sortBy: '-startAt' },
+        { page, limit, search: search || undefined, sortBy: '-createdAt' },
         token
       );
       setBookings(response.data?.bookings || []);
