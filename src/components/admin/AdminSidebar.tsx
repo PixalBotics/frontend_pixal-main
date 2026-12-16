@@ -6,6 +6,8 @@ import { useAuth } from '@/hooks';
 
 const menuItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
+  { href: '/admin/visitors', label: 'Visitors', icon: '👁' },
+  { href: '/admin/security', label: 'Security', icon: '🛡' },
   { href: '/admin/users', label: 'Users', icon: '👥' },
   { href: '/admin/contact', label: 'Contact', icon: '✉️' },
   { href: '/admin/blogs', label: 'Blogs', icon: '📝' },
