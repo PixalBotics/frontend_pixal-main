@@ -65,7 +65,7 @@ export interface Booking {
   startAt: string;
   endAt: string;
   timezone: string;
-  status: 'confirmed' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'cancelled';
   meetingLink?: string;
   createdAt?: string;
 }
@@ -113,6 +113,10 @@ export const bookingApi = {
       qs ? `${API_ENDPOINTS.BOOKING}?${qs}` : API_ENDPOINTS.BOOKING,
       token
     );
+  },
+
+  confirm: async (id: string, token: string) => {
+    return api.put<{ booking: Booking }>(API_ENDPOINTS.BOOKING_CONFIRM(id), {}, token);
   },
 
   cancel: async (id: string, token: string) => {
