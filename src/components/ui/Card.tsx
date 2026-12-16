@@ -6,14 +6,14 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card: React.FC<CardProps> = ({ children, variant = 'default', className = '', ...props }) => {
-  const baseStyles = 'bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200 transition-all';
-  
+  const baseStyles =
+    'bg-pb-secondary p-6 sm:p-8 rounded-sm border border-pb-border transition-colors';
+
   const variants = {
-    default: 'hover:shadow-xl',
-    feature: 'hover:shadow-2xl hover:border-blue-200',
+    default: 'hover:border-pb-accent/30',
+    feature: 'hover:border-pb-accent/40',
   };
 
-  // Simple class merging without tailwind-merge
   const mergedClassName = `${baseStyles} ${variants[variant]} ${className}`.trim().replace(/\s+/g, ' ');
 
   return (

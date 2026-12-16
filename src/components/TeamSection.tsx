@@ -10,8 +10,6 @@ import { getDisplayImageUrl } from '@/api/config';
 import EmptyState from './ui/EmptyState';
 import { useRefetchOnWindowFocus } from '@/hooks';
 
-const GRADIENTS = ['from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500', 'from-indigo-500 to-blue-500', 'from-pink-500 to-rose-500', 'from-green-500 to-emerald-500', 'from-orange-500 to-amber-500'] as const;
-
 function getMemberImage(member: TeamMember) {
   const url = getDisplayImageUrl(member);
   return url || null;
@@ -71,65 +69,29 @@ export default function TeamSection() {
   };
 
   return (
-    <section className="w-full bg-gradient-to-b from-gray-50 via-white to-gray-50 py-16 sm:py-20 lg:py-24 relative overflow-hidden" ref={ref}>
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(59, 130, 246, 0.15) 1px, transparent 0)',
-          backgroundSize: '40px 40px'
-        }}></div>
-      </div>
-
-      {/* Floating Gradient Orbs */}
-      <motion.div
-        className="absolute top-10 right-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"
-        animate={{
-          scale: [1, 1.2, 1],
-          x: [0, 30, 0],
-          y: [0, -30, 0],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-      <motion.div
-        className="absolute bottom-10 left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl"
-        animate={{
-          scale: [1, 1.3, 1],
-          x: [0, -30, 0],
-          y: [0, 30, 0],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="relative w-full overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24" ref={ref}>
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12 lg:mb-16"
+          className="mb-12 text-center lg:mb-16"
         >
-          <div className="inline-block px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 rounded-full text-sm font-semibold mb-4 border border-blue-200">
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-pb-accent">
             Our Team
-          </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+          </p>
+          <h2 className="font-display text-4xl font-semibold tracking-tight text-pb-text sm:text-5xl lg:text-6xl">
             Meet Our Amazing Team
           </h2>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-pb-muted sm:text-xl">
             Passionate experts dedicated to delivering exceptional AI and technology solutions
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {loading ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-16 text-gray-500">
-              <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-3" />
+            <div className="col-span-full flex flex-col items-center justify-center py-16 text-pb-muted">
+              <div className="mb-3 h-10 w-10 animate-spin rounded-full border-2 border-pb-border border-t-pb-accent" />
               <p>Loading team...</p>
             </div>
           ) : teamMembers.length === 0 ? (
@@ -138,7 +100,6 @@ export default function TeamSection() {
             </div>
           ) : (
             currentMembers.map((member, index) => {
-              const gradient = GRADIENTS[index % GRADIENTS.length];
               const imgUrl = getMemberImage(member);
               return (
                 <motion.div
@@ -146,55 +107,52 @@ export default function TeamSection() {
                   initial={{ opacity: 0, y: 50 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  whileHover={{ y: -12, scale: 1.02 }}
+                  whileHover={{ y: -4 }}
                   className="group relative"
                 >
-                  <motion.div className={`absolute -inset-0.5 bg-gradient-to-r ${gradient} rounded-2xl blur opacity-0 group-hover:opacity-10 transition-opacity duration-300 -z-10`} />
-                  <div className="relative bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 hover:border-gray-200 transition-all shadow-md hover:shadow-xl h-full flex flex-col overflow-hidden">
+                  <div className="relative flex h-full flex-col overflow-hidden rounded-sm border border-pb-border bg-pb-secondary p-6 transition-colors hover:border-pb-accent/40 sm:p-8">
                     <div className="relative mb-6">
-                      <div className={`relative w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full bg-gradient-to-br ${gradient} p-0.5 shadow-lg`}>
-                        <motion.div className="relative w-full h-full rounded-full bg-white overflow-hidden" whileHover={{ scale: 1.05 }} transition={{ duration: 0.3 }}>
+                      <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-full border border-pb-border bg-pb-surface sm:h-32 sm:w-32">
+                        <motion.div className="relative h-full w-full overflow-hidden" whileHover={{ scale: 1.03 }} transition={{ duration: 0.3 }}>
                           {imgUrl ? (
-                            <img src={imgUrl} alt={member.name} className="w-full h-full object-cover" />
+                            <img src={imgUrl} alt={member.name} className="h-full w-full object-cover" />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-                              <span className="text-3xl sm:text-4xl font-bold text-gray-600">
+                            <div className="flex h-full w-full items-center justify-center bg-pb-surface">
+                              <span className="font-display text-3xl font-semibold text-pb-muted sm:text-4xl">
                                 {member.name.split(' ').map(n => n[0]).join('')}
                               </span>
                             </div>
                           )}
                         </motion.div>
-                        <motion.div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-md" animate={{ scale: [1, 1.1, 1], opacity: [1, 0.8, 1] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
                       </div>
                     </div>
-                    <div className="text-center mb-6 flex-grow">
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 group-hover:text-gray-700 transition-colors">{member.name}</h3>
+                    <div className="mb-6 flex-grow text-center">
+                      <h3 className="mb-2 font-display text-xl font-semibold text-pb-text sm:text-2xl">{member.name}</h3>
                       {(member.role || member.position) && (
-                        <div className={`inline-block px-4 py-1.5 rounded-lg bg-gradient-to-r ${gradient} text-white text-xs sm:text-sm font-semibold mb-4 shadow-sm`}>
+                        <div className="mb-4 inline-block rounded-full border border-pb-border bg-pb-surface px-4 py-1.5 text-xs font-medium text-pb-accent sm:text-sm">
                           {member.role || member.position}
                         </div>
                       )}
                       {member.bio ? (
                         <div
-                          className="rich-content text-gray-600 text-sm sm:text-base text-left"
+                          className="rich-content text-left text-sm text-pb-muted sm:text-base"
                           dangerouslySetInnerHTML={{ __html: member.bio }}
                         />
                       ) : (
-                        <p className="text-gray-600 leading-relaxed">—</p>
+                        <p className="text-pb-muted leading-relaxed">—</p>
                       )}
                     </div>
-                    <div className="flex items-center justify-center gap-3 pt-5 border-t border-gray-100">
-                      <motion.a href="mailto:info@pixalbotic.com" whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }} className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 hover:bg-blue-100 transition-colors shadow-sm" aria-label="Email">
+                    <div className="flex items-center justify-center gap-3 border-t border-pb-border pt-5">
+                      <motion.a href="mailto:info@pixalbotic.com" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-pb-border bg-pb-surface text-pb-muted transition-colors hover:border-pb-accent/40 hover:text-pb-accent" aria-label="Email">
                         <MailIcon size={18} />
                       </motion.a>
-                      <motion.a href="https://www.instagram.com/Pixal_Botics" target="_blank" rel="noopener noreferrer" whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }} className="w-9 h-9 rounded-lg bg-pink-50 flex items-center justify-center text-pink-600 hover:bg-pink-100 transition-colors shadow-sm" aria-label="Instagram">
+                      <motion.a href="https://www.instagram.com/Pixal_Botics" target="_blank" rel="noopener noreferrer" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-pb-border bg-pb-surface text-pb-muted transition-colors hover:border-pb-accent/40 hover:text-pb-accent" aria-label="Instagram">
                         <InstagramIcon size={18} />
                       </motion.a>
-                      <motion.a href="https://www.linkedin.com/company/pixalbotics" target="_blank" rel="noopener noreferrer" whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }} className="w-9 h-9 rounded-lg bg-sky-50 flex items-center justify-center text-sky-600 hover:bg-sky-100 transition-colors shadow-sm" aria-label="LinkedIn">
+                      <motion.a href="https://www.linkedin.com/company/pixalbotics" target="_blank" rel="noopener noreferrer" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-pb-border bg-pb-surface text-pb-muted transition-colors hover:border-pb-accent/40 hover:text-pb-accent" aria-label="LinkedIn">
                         <LinkedinIcon size={18} />
                       </motion.a>
                     </div>
-                    <div className={`absolute bottom-0 right-0 w-16 h-16 bg-gradient-to-br ${gradient} opacity-3 rounded-tl-2xl`}></div>
                   </div>
                 </motion.div>
               );
@@ -212,7 +170,7 @@ export default function TeamSection() {
             <button
               type="button"
               onClick={handlePrevious}
-              className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+              className="rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-text transition-colors hover:border-pb-accent/40"
               aria-label="Previous page"
             >
               Previous
@@ -225,7 +183,7 @@ export default function TeamSection() {
                   type="button"
                   onClick={() => setCurrentPage(index)}
                   className={`h-2 rounded-full transition-all ${
-                    index === activePage ? 'bg-blue-600 w-8' : 'bg-gray-300 hover:bg-gray-400 w-2'
+                    index === activePage ? 'w-8 bg-pb-accent' : 'w-2 bg-pb-border hover:bg-pb-muted'
                   }`}
                   aria-label={`Go to page ${index + 1}`}
                 />
@@ -235,7 +193,7 @@ export default function TeamSection() {
             <button
               type="button"
               onClick={handleNext}
-              className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+              className="rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-text transition-colors hover:border-pb-accent/40"
               aria-label="Next page"
             >
               Next
@@ -243,25 +201,24 @@ export default function TeamSection() {
           </motion.div>
         )}
 
-        {/* Join Team CTA */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-16 lg:mt-20 text-center"
+          className="mt-16 text-center lg:mt-20"
         >
-          <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl p-8 sm:p-12 lg:p-16 border border-blue-200 max-w-4xl mx-auto">
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+          <div className="mx-auto max-w-4xl rounded-sm border border-pb-border bg-pb-secondary p-8 sm:p-12 lg:p-16">
+            <h3 className="mb-4 font-display text-2xl font-semibold text-pb-text sm:text-3xl lg:text-4xl">
               Join Our Team
             </h3>
-            <p className="text-lg sm:text-xl text-gray-600 mb-8 leading-relaxed">
+            <p className="mb-8 text-lg leading-relaxed text-pb-muted sm:text-xl">
               We&apos;re always looking for talented individuals to join our growing team. If you&apos;re passionate about AI, technology, and innovation, we&apos;d love to hear from you.
             </p>
             <motion.a
               href="/contact"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/30 transition-all"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-block rounded-full bg-pb-accent px-8 py-4 font-medium text-white transition-colors hover:bg-[#6849e8]"
             >
               View Open Positions
             </motion.a>
@@ -271,4 +228,3 @@ export default function TeamSection() {
     </section>
   );
 }
-

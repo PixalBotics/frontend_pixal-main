@@ -75,8 +75,8 @@ export default function BlogDetailClient({ slug, initialBlog }: Props) {
     return (
       <>
         <PageHero title="Loading..." description="" badge="Blog" topic="frontend" />
-        <section className="w-full bg-white py-16">
-          <div className="container mx-auto px-4 text-center text-gray-500">Loading...</div>
+        <section className="w-full border-b border-pb-border bg-pb-bg py-16">
+          <div className="container mx-auto px-4 text-center text-pb-muted">Loading...</div>
         </section>
       </>
     );
@@ -86,7 +86,7 @@ export default function BlogDetailClient({ slug, initialBlog }: Props) {
     return (
       <>
         <PageHero title="Blog Not Found" description="The blog post you are looking for does not exist." badge="Blog" topic="frontend" />
-        <section className="w-full bg-white py-16">
+        <section className="w-full border-b border-pb-border bg-pb-bg py-16">
           <div className="container mx-auto px-4">
             <EmptyState message="No data. This blog does not exist or was removed." showSubtitle={false} />
           </div>
@@ -98,43 +98,43 @@ export default function BlogDetailClient({ slug, initialBlog }: Props) {
   return (
     <>
       <PageHero title={blog.name} description={formatDate(blog.createdAt)} badge="Blog" topic="frontend" />
-      <section className="w-full bg-white py-16 sm:py-20 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <section className="w-full border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24">
+        <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/blogs"
-            className="mb-8 inline-flex items-center rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-500 hover:text-blue-600 hover:shadow"
+            className="mb-8 inline-flex items-center rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-muted transition hover:border-pb-accent/40 hover:text-pb-text"
           >
             ← Back to Blogs
           </Link>
-          <div className="mb-8 flex flex-col items-start justify-between gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-center">
-            <p className="text-sm text-gray-500">By the Pixalbotics Team · {formatDate(blog.createdAt)}</p>
-            <div className="px-4 py-2 bg-linear-to-r from-blue-100 to-purple-100 text-blue-700 rounded-full text-sm font-semibold">
+          <div className="mb-8 flex flex-col items-start justify-between gap-4 border-b border-pb-border pb-6 sm:flex-row sm:items-center">
+            <p className="text-sm text-pb-muted">By the Pixalbotics Team · {formatDate(blog.createdAt)}</p>
+            <div className="rounded-full border border-pb-border bg-pb-surface px-4 py-2 text-sm font-medium text-pb-accent">
               Blog
             </div>
           </div>
           {getDisplayImageUrl(blog) && (
-            <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-sm">
+            <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-sm border border-pb-border bg-pb-secondary">
               <Image src={getDisplayImageUrl(blog)} alt={blog.name} fill className="object-cover" unoptimized />
             </div>
           )}
-          <div className="prose prose-lg max-w-none rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="prose prose-invert prose-lg max-w-none rounded-sm border border-pb-border bg-pb-secondary p-5 sm:p-7">
             <div
-              className="text-gray-700 leading-relaxed space-y-6 text-base sm:text-lg prose-headings:font-bold prose-p:my-2 prose-ul:my-2 prose-ol:my-2"
+              className="space-y-6 text-base leading-relaxed text-pb-muted sm:text-lg prose-headings:font-display prose-headings:font-semibold prose-headings:text-pb-text prose-p:my-2 prose-a:text-pb-accent prose-strong:text-pb-text prose-ul:my-2 prose-ol:my-2"
               dangerouslySetInnerHTML={{ __html: blog.content ? prepareContent(blog.content, blog.name) : '<p>No content.</p>' }}
             />
           </div>
           {(() => {
             const hub = pickServiceHub(blog.name);
             return (
-              <aside className="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8">
-                <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Need help with this?</p>
-                <h2 className="mt-2 text-2xl font-bold text-gray-900">{hub.name} by Pixalbotics</h2>
-                <p className="mt-2 text-gray-700">{hub.pitch}</p>
+              <aside className="mt-10 rounded-sm border border-pb-border bg-pb-secondary p-6 sm:p-8">
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-pb-accent">Need help with this?</p>
+                <h2 className="mt-2 font-display text-2xl font-semibold text-pb-text">{hub.name} by Pixalbotics</h2>
+                <p className="mt-2 text-pb-muted">{hub.pitch}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Link href={hub.path} className="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700">
+                  <Link href={hub.path} className="rounded-full bg-pb-accent px-5 py-2.5 font-medium text-white transition hover:bg-[#6849e8]">
                     Explore {hub.name}
                   </Link>
-                  <Link href="/booking" className="rounded-lg border border-blue-600 px-5 py-2.5 font-semibold text-blue-700 transition hover:bg-blue-100">
+                  <Link href="/booking" className="rounded-full border border-pb-border bg-pb-surface px-5 py-2.5 font-medium text-pb-text transition hover:border-pb-accent/40">
                     Book a free consultation
                   </Link>
                 </div>
@@ -143,20 +143,20 @@ export default function BlogDetailClient({ slug, initialBlog }: Props) {
           })()}
           {getPdfUrl(blog) && (
             <div className="mt-10">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">Read as flipbook</h3>
+              <h3 className="mb-4 font-display text-xl font-semibold text-pb-text">Read as flipbook</h3>
               <PdfFlipbook pdfUrl={getPdfUrl(blog)} className="mt-2" />
             </div>
           )}
-          <div className="mt-12 border-t border-gray-200 pt-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Share this article</h3>
+          <div className="mt-12 border-t border-pb-border pt-8">
+            <h3 className="mb-4 font-display text-xl font-semibold text-pb-text">Share this article</h3>
             <div className="flex flex-wrap gap-3">
-              <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(blog.name)}&url=${encodeURIComponent(`${SITE_URL}${blogPath(blog)}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700">
+              <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(blog.name)}&url=${encodeURIComponent(`${SITE_URL}${blogPath(blog)}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pb-accent px-5 py-2.5 font-medium text-white transition hover:bg-[#6849e8]">
                 Twitter
               </a>
-              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}${blogPath(blog)}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white transition hover:bg-blue-800">
+              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}${blogPath(blog)}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-pb-border bg-pb-surface px-5 py-2.5 font-medium text-pb-text transition hover:border-pb-accent/40">
                 LinkedIn
               </a>
-              <button type="button" onClick={() => { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(typeof window !== 'undefined' ? window.location.href : ''); }} className="rounded-lg bg-gray-800 px-5 py-2.5 font-medium text-white transition hover:bg-gray-900">
+              <button type="button" onClick={() => { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(typeof window !== 'undefined' ? window.location.href : ''); }} className="rounded-full border border-pb-border bg-pb-surface px-5 py-2.5 font-medium text-pb-text transition hover:border-pb-accent/40">
                 Copy Link
               </button>
             </div>
@@ -166,4 +166,3 @@ export default function BlogDetailClient({ slug, initialBlog }: Props) {
     </>
   );
 }
-

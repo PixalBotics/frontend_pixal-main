@@ -17,12 +17,12 @@ export default function EmptyState({
   className = '',
 }: EmptyStateProps) {
   return (
-    <div className={`flex flex-col items-center justify-center py-16 px-4 text-center ${className}`}>
-      <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center mb-4">
-        <FiInbox className="text-blue-500" size={40} strokeWidth={1.5} />
+    <div className={`flex flex-col items-center justify-center px-4 py-16 text-center ${className}`}>
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-pb-border bg-pb-surface">
+        <FiInbox className="text-pb-accent" size={28} strokeWidth={1.5} />
       </div>
-      <p className="text-gray-600 font-medium text-lg">{message}</p>
-      {showSubtitle && <p className="text-gray-400 text-sm mt-1">{subtitle}</p>}
+      <p className="text-lg font-medium text-pb-text">{message}</p>
+      {showSubtitle && <p className="mt-1 text-sm text-pb-muted">{subtitle}</p>}
     </div>
   );
 }

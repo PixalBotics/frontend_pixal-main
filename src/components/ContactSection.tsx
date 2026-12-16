@@ -98,29 +98,22 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="w-full bg-gradient-to-b from-white via-gray-50 to-white py-16 sm:py-20 lg:py-24 relative overflow-hidden" ref={ref}>
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(59, 130, 246, 0.15) 1px, transparent 0)',
-          backgroundSize: '40px 40px'
-        }}></div>
-      </div>
+    <section className="relative w-full overflow-hidden border-b border-pb-border bg-pb-bg py-16 sm:py-20 lg:py-24" ref={ref}>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12 lg:mb-16"
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-12 text-center lg:mb-16"
         >
-          <div className="inline-block px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 rounded-full text-sm font-semibold mb-4 border border-blue-200">
+          <div className="inline-block mb-4 font-mono text-xs uppercase tracking-[0.22em] text-pb-accent">
             {cc.badge}
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-pb-text mb-6">
             {cc.title}
           </h2>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl sm:text-2xl text-pb-muted max-w-3xl mx-auto leading-relaxed">
             {cc.subtitle}
           </p>
         </motion.div>
@@ -131,7 +124,6 @@ export default function ContactSection() {
             size="md"
             variant={!isReviewForm ? 'primary' : 'outline'}
             onClick={() => setIsReviewForm(false)}
-            className={!isReviewForm ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white' : ''}
           >
             {cc.toggleContact}
           </Button>
@@ -139,7 +131,6 @@ export default function ContactSection() {
             size="md"
             variant={isReviewForm ? 'primary' : 'outline'}
             onClick={() => setIsReviewForm(true)}
-            className={isReviewForm ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white' : ''}
           >
             {cc.toggleReview}
           </Button>
@@ -153,16 +144,14 @@ export default function ContactSection() {
             transition={{ duration: 0.8 }}
           >
             <Card variant="default" className="relative overflow-hidden">
-              <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${isReviewForm ? 'from-yellow-500 to-orange-500' : 'from-blue-500 to-purple-500'} opacity-5 rounded-bl-full`}></div>
-              
-              <h3 className="text-2xl font-bold text-gray-900 mb-6 relative z-10">
+              <h3 className="font-display text-2xl font-semibold text-pb-text mb-6 relative z-10">
                 {isReviewForm ? cc.forms.reviewTitle : cc.forms.contactTitle}
               </h3>
               
               {isReviewForm ? (
                 <form className="space-y-6 relative z-10" onSubmit={handleReviewSubmit}>
                   <div>
-                    <label htmlFor="reviewName" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="reviewName" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.nameLabel} *
                     </label>
                     <input
@@ -170,12 +159,12 @@ export default function ContactSection() {
                       id="reviewName"
                       name="reviewName"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.name}
                     />
                   </div>
                   <div>
-                    <label htmlFor="reviewEmail" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="reviewEmail" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.emailLabel} *
                     </label>
                     <input
@@ -183,12 +172,12 @@ export default function ContactSection() {
                       id="reviewEmail"
                       name="reviewEmail"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.email}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.reviewRatingLabel} *
                     </label>
                     <div className="flex gap-2">
@@ -202,15 +191,15 @@ export default function ContactSection() {
                           <StarIcon
                             className={`w-8 h-8 ${
                               star <= rating
-                                ? 'text-yellow-400 fill-yellow-400'
-                                : 'text-gray-300 fill-gray-300'
+                                ? 'text-pb-accent fill-pb-accent'
+                                : 'text-pb-border fill-pb-border'
                             } transition-colors`}
                             size={32}
                           />
                         </button>
                       ))}
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-pb-muted mt-2">
                       {rating > 0
                         ? (rating > 1 ? cc.forms.ratingHintPlural : cc.forms.ratingHint).replace(
                             '{{N}}',
@@ -220,7 +209,7 @@ export default function ContactSection() {
                     </p>
                   </div>
                   <div>
-                    <label htmlFor="reviewTitle" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="reviewTitle" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.reviewTitleLabel} *
                     </label>
                     <input
@@ -228,12 +217,12 @@ export default function ContactSection() {
                       id="reviewTitle"
                       name="reviewTitle"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.reviewTitle}
                     />
                   </div>
                   <div>
-                    <label htmlFor="reviewMessage" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="reviewMessage" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.reviewBodyLabel} *
                     </label>
                     <textarea
@@ -241,16 +230,16 @@ export default function ContactSection() {
                       name="reviewMessage"
                       rows={5}
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none text-gray-900 placeholder-gray-500"
+                      className="w-full resize-none rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.reviewBody}
                     ></textarea>
                   </div>
-                  {reviewError && <p className="text-sm text-red-600">{reviewError}</p>}
-                  {reviewSuccess && <p className="text-sm text-green-600">{cc.forms.successReview}</p>}
+                  {reviewError && <p className="text-sm text-red-400">{reviewError}</p>}
+                  {reviewSuccess && <p className="text-sm text-pb-accent">{cc.forms.successReview}</p>}
                   <Button 
                     type="submit"
                     size="lg" 
-                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 shadow-lg shadow-yellow-500/30"
+                    className="w-full"
                     disabled={rating === 0 || reviewLoading}
                   >
                     {reviewLoading ? cc.forms.submitting : cc.forms.submitReview}
@@ -259,68 +248,68 @@ export default function ContactSection() {
               ) : (
                 <form className="space-y-6 relative z-10" onSubmit={handleContactSubmit}>
                   <div>
-                    <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="name" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.nameLabel}
                     </label>
                     <input
                       type="text"
                       id="name"
                       name="name"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.name}
                     />
                   </div>
                   <div>
-                    <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="email" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.emailLabel}
                     </label>
                     <input
                       type="email"
                       id="email"
                       name="email"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.email}
                     />
                   </div>
                   <div>
-                    <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="subject" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.subjectLabel}
                     </label>
                     <input
                       type="text"
                       id="subject"
                       name="subject"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.subject}
                     />
                   </div>
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="phone" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.phoneLabel}
                     </label>
                     <input
                       type="tel"
                       id="phone"
                       name="phone"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-900 placeholder-gray-500"
+                      className="w-full rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={`${UK_PHONE_DISPLAY} or ${PK_SALES_PHONE_DISPLAY}`}
                     />
                   </div>
                   <div>
-                    <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-pb-muted mb-2">
                       {cc.forms.messageLabel}
                     </label>
                     <textarea
                       id="message"
                       name="message"
                       rows={5}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none text-gray-900 placeholder-gray-500"
+                      className="w-full resize-none rounded-sm border border-pb-border bg-pb-surface px-4 py-3 text-pb-text outline-none transition-colors focus:border-pb-accent/50 focus:ring-1 focus:ring-pb-accent/40"
                       placeholder={cc.forms.placeholders.message}
                     ></textarea>
                   </div>
-                  {contactError && <p className="text-sm text-red-600">{contactError}</p>}
-                  {contactSuccess && <p className="text-sm text-green-600">{cc.forms.successContact}</p>}
-                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg shadow-blue-500/30" disabled={contactLoading}>
+                  {contactError && <p className="text-sm text-red-400">{contactError}</p>}
+                  {contactSuccess && <p className="text-sm text-pb-accent">{cc.forms.successContact}</p>}
+                  <Button type="submit" size="lg" className="w-full" disabled={contactLoading}>
                     {contactLoading ? cc.forms.sending : cc.forms.sendMessage}
                   </Button>
                 </form>
@@ -336,44 +325,44 @@ export default function ContactSection() {
             className="space-y-6"
           >
             <Card variant="default">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
+              <h3 className="font-display text-2xl font-semibold text-pb-text mb-6">
                 {cc.infoCard.title}
               </h3>
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <MailIcon className="text-blue-600" size={24} />
+                  <div className="w-12 h-12 bg-pb-surface border border-pb-border rounded-sm flex items-center justify-center flex-shrink-0">
+                    <MailIcon className="text-pb-accent" size={24} />
                   </div>
                   <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-1">{cc.infoCard.emailHeading}</h4>
+                    <h4 className="text-lg font-semibold text-pb-text mb-1">{cc.infoCard.emailHeading}</h4>
                     <a
                       href={cc.infoCard.emailHref}
-                      className="text-blue-600 hover:text-blue-700 transition-colors"
+                      className="text-pb-accent hover:text-blue-700 transition-colors"
                     >
                       {cc.infoCard.emailDisplay}
                     </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <PhoneIcon className="text-purple-600" size={24} />
+                  <div className="w-12 h-12 bg-pb-surface border border-pb-border rounded-sm flex items-center justify-center flex-shrink-0">
+                    <PhoneIcon className="text-pb-accent" size={24} />
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900 mb-1">{cc.infoCard.phoneHeading}</h4>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{cc.infoCard.ukBranch}</p>
+                      <h4 className="text-lg font-semibold text-pb-text mb-1">{cc.infoCard.phoneHeading}</h4>
+                      <p className="text-xs font-semibold text-pb-muted uppercase tracking-wide mb-1">{cc.infoCard.ukBranch}</p>
                       <a
                         href={`tel:${UK_PHONE_E164.replace(/\s/g, '')}`}
-                        className="text-blue-600 hover:text-blue-700 transition-colors block"
+                        className="text-pb-accent hover:text-blue-700 transition-colors block"
                       >
                         {UK_PHONE_DISPLAY}
                       </a>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{cc.infoCard.pkBranch}</p>
+                      <p className="text-xs font-semibold text-pb-muted uppercase tracking-wide mb-1">{cc.infoCard.pkBranch}</p>
                       <a
                         href={`tel:${PK_SALES_PHONE_E164.replace(/\s/g, '')}`}
-                        className="text-blue-600 hover:text-blue-700 transition-colors block"
+                        className="text-pb-accent hover:text-blue-700 transition-colors block"
                       >
                         {PK_SALES_PHONE_DISPLAY}
                       </a>
@@ -381,45 +370,45 @@ export default function ContactSection() {
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <WhatsAppIcon className="text-green-600" size={24} />
+                  <div className="w-12 h-12 bg-pb-surface border border-pb-border rounded-sm flex items-center justify-center flex-shrink-0">
+                    <WhatsAppIcon className="text-pb-accent" size={24} />
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900 mb-1">{cc.infoCard.whatsappHeading}</h4>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{cc.infoCard.ukBranch}</p>
+                      <h4 className="text-lg font-semibold text-pb-text mb-1">{cc.infoCard.whatsappHeading}</h4>
+                      <p className="text-xs font-semibold text-pb-muted uppercase tracking-wide mb-1">{cc.infoCard.ukBranch}</p>
                       <a
                         href={`https://wa.me/${UK_PHONE_WA_DIGITS}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 transition-colors block"
+                        className="text-pb-accent hover:text-blue-700 transition-colors block"
                       >
                         {UK_PHONE_DISPLAY}
                       </a>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{cc.infoCard.pkBranch}</p>
+                      <p className="text-xs font-semibold text-pb-muted uppercase tracking-wide mb-1">{cc.infoCard.pkBranch}</p>
                       <a
                         href={`https://wa.me/${PK_SALES_WHATSAPP_DIGITS}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 transition-colors block"
+                        className="text-pb-accent hover:text-blue-700 transition-colors block"
                       >
                         {PK_SALES_PHONE_DISPLAY}
                       </a>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-sm text-pb-muted mt-1">
                         {cc.infoCard.pkWhatsAppNote}
                       </p>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <ClockIcon className="text-green-600" size={24} />
+                  <div className="w-12 h-12 bg-pb-surface border border-pb-border rounded-sm flex items-center justify-center flex-shrink-0">
+                    <ClockIcon className="text-pb-accent" size={24} />
                   </div>
                   <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-1">{cc.infoCard.hoursHeading}</h4>
-                    <p className="text-gray-600">{cc.infoCard.hoursLine}</p>
+                    <h4 className="text-lg font-semibold text-pb-text mb-1">{cc.infoCard.hoursHeading}</h4>
+                    <p className="text-pb-muted">{cc.infoCard.hoursLine}</p>
                   </div>
                 </div>
               </div>
@@ -427,10 +416,10 @@ export default function ContactSection() {
 
             {/* Trustpilot Review Widget */}
             <Card variant="default">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              <h3 className="font-display text-2xl font-semibold text-pb-text mb-4">
                 {cc.trustpilot.title}
               </h3>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-pb-muted mb-4">
                 {cc.trustpilot.subtitle}
               </p>
               <div className="flex justify-center">

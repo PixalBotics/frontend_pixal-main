@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
-import PartnersSection from "@/components/PartnersSection";
+import TrustSection from "@/components/home/TrustSection";
 import AboutSection from "@/components/AboutSection";
+import StatsSection from "@/components/home/StatsSection";
 import Services from "@/components/Services";
+import PartnersSection from "@/components/PartnersSection";
 import Projects from "@/components/Projects";
+import ProcessSection from "@/components/home/ProcessSection";
 import BlogSection from "@/components/BlogSection";
 import Testimonials from "@/components/Testimonials";
-import ContactSection from "@/components/ContactSection";
+import FinalCta from "@/components/home/FinalCta";
 import FAQ from "@/components/FAQ";
-import HomeArticleSection from "@/components/HomeArticleSection";
 import { getHomeBlogs, getHomeProjects, getHomeTestimonials } from "@/lib/home-data";
 import { CORE_KEYWORDS, GLOBAL_DESCRIPTION, GLOBAL_TITLE, HOME_FAQS, SITE_URL } from "@/lib/seo";
 
@@ -48,16 +50,16 @@ export default async function Home() {
         inLanguage: "en-US",
       },
       {
-    "@type": "FAQPage",
-    "@id": `${siteUrl}/#faq`,
-    mainEntity: HOME_FAQS.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        mainEntity: HOME_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
       },
     ],
   };
@@ -66,15 +68,17 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }} />
       <Hero />
-      <PartnersSection />
+      <TrustSection />
       <AboutSection />
+      <StatsSection />
       <Services />
+      <PartnersSection />
       <Projects initialProjects={initialProjects} />
-      <BlogSection initialBlogs={initialBlogs} />
+      <ProcessSection />
       <Testimonials initialTestimonials={initialTestimonials} />
-      <HomeArticleSection />
+      <BlogSection initialBlogs={initialBlogs} />
       <FAQ />
-      <ContactSection />
+      <FinalCta />
     </>
   );
 }

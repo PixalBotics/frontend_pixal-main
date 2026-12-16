@@ -1,6 +1,7 @@
 import PageHero from '@/components/PageHero';
 import AboutSection from '@/components/AboutSection';
 import Testimonials from '@/components/Testimonials';
+import Reveal from '@/components/ui/Reveal';
 import siteContent from '@/data/site-content.json';
 import seoContent from '@/data/seo-content.json';
 
@@ -43,13 +44,13 @@ export default function AboutPage() {
         topic={ph.topic}
       />
       <AboutSection />
-      <section className="w-full bg-white py-16 sm:py-20">
+      <section className="w-full border-b border-pb-border bg-pb-bg py-16 sm:py-20">
         <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          {ABOUT_DETAILS.map((block) => (
-            <div key={block.heading} className="mb-10">
-              <h2 className="mb-3 text-2xl font-semibold text-gray-900 sm:text-3xl">{block.heading}</h2>
-              <p className="text-lg leading-8 text-gray-700">{block.content}</p>
-            </div>
+          {ABOUT_DETAILS.map((block, index) => (
+            <Reveal key={block.heading} className="mb-10" delay={index * 90}>
+              <h2 className="mb-3 font-display text-2xl font-semibold text-pb-text sm:text-3xl">{block.heading}</h2>
+              <p className="text-lg leading-8 text-pb-muted">{block.content}</p>
+            </Reveal>
           ))}
         </div>
       </section>

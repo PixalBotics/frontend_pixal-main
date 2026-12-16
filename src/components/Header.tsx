@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Logo from './Logo';
 import Button from './ui/Button';
 import { MenuIcon, CloseIcon } from './ui/Icons';
@@ -15,169 +15,134 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
 
   const navLinks = nav.headerLinks;
 
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-lg shadow-black/5'
-          : 'bg-white/80 backdrop-blur-sm border-b border-gray-100'
+    <header
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
+        isScrolled || isMenuOpen
+          ? 'border-b border-pb-border bg-pb-bg/90 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20 lg:gap-6">
-          {/* Logo - Left */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 10 }}
-            className="flex-shrink-0"
-          >
-            <Logo />
-          </motion.div>
-
-          {/* Desktop Navigation - Center */}
-          <nav className="hidden lg:flex items-center justify-center gap-2 xl:gap-3 flex-1 min-w-0">
-            {navLinks.map((link, index) => {
-              const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-              return (
-                <motion.div
-                  key={link.label}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.1, color: '#3B82F6' }}
-                >
-                <Link
-                  href={link.href}
-                  className={`text-sm font-semibold transition-colors relative px-3 py-2 rounded-lg ${
-                    isActive
-                      ? 'text-blue-600 bg-blue-50'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'
-                  }`}
-                >
-                  {link.label}
-                  <motion.span
-                    className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full ${
-                      isActive ? 'w-80%' : 'w-0'
-                    }`}
-                    animate={{ width: isActive ? '80%' : '0%' }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </Link>
-                </motion.div>
-              );
-            })}
-          </nav>
-
-                  {/* Get Started Button - Right */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="hidden lg:block flex-shrink-0"
-                  >
-                    <Link href={nav.cta.href}>
-                      <Button>
-                        {nav.cta.label}
-                      </Button>
-                    </Link>
-                  </motion.div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-            aria-label="Toggle menu"
-          >
-            <motion.div
-              animate={{ rotate: isMenuOpen ? 90 : 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              {isMenuOpen ? (
-                <CloseIcon className="w-6 h-6" />
-              ) : (
-                <MenuIcon className="w-6 h-6" />
-              )}
-            </motion.div>
-          </button>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[4.25rem] sm:px-6 lg:px-8">
+        <div className="flex h-full min-w-0 items-center">
+          <Logo />
         </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="lg:hidden overflow-hidden"
-            >
-              <nav className="flex flex-col gap-2 py-4 border-t border-gray-200">
-                {navLinks.map((link, index) => {
-                  const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                  return (
-                    <motion.div
-                      key={link.label}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="relative"
-                    >
-                      <Link
-                        href={link.href}
-                        onClick={() => setIsMenuOpen(false)}
-                        className={`relative block text-sm font-semibold transition-colors py-3 px-4 rounded-lg ${
-                          isActive
-                            ? 'text-blue-600 bg-blue-50 font-bold'
-                            : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'
-                        }`}
-                      >
-                        {link.label}
-                        {isActive && (
-                          <motion.div
-                            className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-purple-500 rounded-r-full"
-                            initial={{ width: 0 }}
-                            animate={{ width: 4 }}
-                            transition={{ duration: 0.3 }}
-                          />
-                        )}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                          className="pt-2"
-                        >
-                          <Link href={nav.cta.href} className="block w-full" onClick={() => setIsMenuOpen(false)}>
-                            <Button className="w-full">
-                              {nav.cta.label}
-                            </Button>
-                          </Link>
-                        </motion.div>
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <nav
+          className="absolute left-1/2 hidden h-full -translate-x-1/2 items-center gap-1 lg:flex"
+          aria-label="Primary"
+        >
+          {navLinks.map((link) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href !== '/' && pathname.startsWith(link.href));
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                className={`group relative px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-pb-text'
+                    : 'text-pb-muted hover:text-pb-text'
+                }`}
+              >
+                {link.label}
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-pb-accent transition-transform duration-300 ease-out ${
+                    isActive
+                      ? 'scale-x-100'
+                      : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                />
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden lg:block">
+          <Link href={nav.cta.href}>
+            <Button variant="outline" size="sm" showArrow>
+              {nav.cta.label}
+            </Button>
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="rounded-lg p-2 text-pb-text transition-colors hover:bg-white/5 lg:hidden"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? <CloseIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
+        </button>
       </div>
-    </motion.header>
+
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="border-t border-pb-border bg-pb-bg lg:hidden"
+          >
+            <nav className="flex flex-col gap-1 px-4 py-4" aria-label="Mobile">
+              {navLinks.map((link) => {
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== '/' && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={`pb-nav-link rounded-lg px-4 py-3 text-sm transition-colors ${
+                      isActive
+                        ? 'bg-pb-surface text-pb-text'
+                        : 'text-pb-muted hover:bg-pb-surface/60 hover:text-pb-text'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <Link
+                href={nav.cta.href}
+                onClick={() => setIsMenuOpen(false)}
+                className="mt-2"
+              >
+                <Button className="w-full" showArrow>
+                  {nav.cta.label}
+                </Button>
+              </Link>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

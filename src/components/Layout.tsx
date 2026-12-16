@@ -13,19 +13,15 @@ export default function Layout({ children }: LayoutProps) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
 
-  // Admin routes don't need Header and Footer
   if (isAdminRoute) {
     return <>{children}</>;
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="flex min-h-screen flex-col bg-pb-bg text-pb-text">
       <Header />
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       <Footer />
     </div>
   );
 }
-
